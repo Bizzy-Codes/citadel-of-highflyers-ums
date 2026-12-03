@@ -397,6 +397,7 @@ export interface Test {
   title: string;
   instructions?: string;
   durationMinutes: number;
+  kind: 'test' | 'exam';
   status: 'draft' | 'published' | 'closed';
   totalPoints: number;
   createdBy: string;
@@ -409,6 +410,7 @@ export interface NewTestInput {
   title: string;
   instructions?: string;
   durationMinutes: number;
+  kind?: 'test' | 'exam';
 }
 
 export interface TestAttempt {
@@ -713,6 +715,7 @@ interface AuthContextType {
   updateTest: (id: string, input: Partial<NewTestInput>) => Promise<{ error: string | null }>;
   publishTest: (id: string) => Promise<{ error: string | null }>;
   closeTest: (id: string) => Promise<{ error: string | null }>;
+  syncExamToResults: (testId: string) => Promise<{ error: string | null; count?: number }>;
   deleteTest: (id: string) => Promise<void>;
   getTestQuestions: (testId: string) => Promise<TestQuestion[]>;
   saveQuestion: (testId: string, input: NewTestQuestionInput) => Promise<{ error: string | null; id?: string }>;
@@ -826,6 +829,7 @@ const mapTestRow = (row: any): Test => ({
   title: row.title,
   instructions: row.instructions ?? undefined,
   durationMinutes: row.duration_minutes,
+  kind: row.kind === 'exam' ? 'exam' : 'test',
   status: row.status,
   totalPoints: Number(row.total_points ?? 0),
   createdBy: row.created_by,
@@ -2489,6 +2493,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       title: input.title,
       instructions: input.instructions || null,
       duration_minutes: input.durationMinutes,
+      kind: input.kind === 'exam' ? 'exam' : 'test',
       created_by: currentUser.id,
     }).select().single();
     if (error || !data) return { error: error?.message ?? 'Failed to create test' };
@@ -2520,6 +2525,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (error) return { error: error.message };
     await refreshTests();
     return { error: null };
+  };
+
+  // Copies every pupil's exam mark (scaled to 60) into the EXAM column of that
+  // subject on the report card for the current term and session.
+  const syncExamToResults = async (testId: string) => {
+    const termValue = academicCalendar?.currentTerm ?? '1st Term';
+    const sessionValue = academicCalendar?.currentSession ?? '';
+    const { data, error } = await supabase.rpc('sync_exam_to_results', { p_test_id: testId, p_term: termValue, p_session: sessionValue });
+    if (error) return { error: error.message };
+    await refreshProfiles();
+    if (currentUser) await refreshCurrentProfile(currentUser.id);
+    return { error: null, count: Number(data ?? 0) };
   };
 
   const deleteTest = async (id: string) => {
@@ -3167,7 +3184,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       submitAdmissionApplication, submitAdmissionPayment, confirmAdmissionPayment, getAdmissionApplications, reviewAdmissionApplication, deleteAdmissionApplication, getAdmissionPhotoUrl,
       submitPaymentReceipt, getMyPaymentReceipts, getAllPaymentReceipts, reviewPaymentReceipt, getPaymentReceiptUrl,
       portalLocked, lockChecked, getPortalLocks, setPortalLock, markParentsNotified, emailParentsAboutLock,
-      tests, createTest, updateTest, publishTest, closeTest, deleteTest,
+      tests, createTest, updateTest, publishTest, closeTest, syncExamToResults, deleteTest,
       getTestQuestions, saveQuestion, deleteQuestion, reorderQuestions,
       getAttemptsForTest, getAnswersForAttempt, gradeEssayAnswer, getViolationsForTest,
       subscribeToTestAttempts, subscribeToTestViolations, sweepExpiredAttempts, reopenTestAttempt,

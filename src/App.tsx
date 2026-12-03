@@ -99,6 +99,9 @@ function App() {
         <Route path="/portal/tests" element={
           <ProtectedRoute allowedRoles={['student']}><StudentTests /></ProtectedRoute>
         } />
+        <Route path="/portal/exams" element={
+          <ProtectedRoute allowedRoles={['student']}><StudentTests kind="exam" /></ProtectedRoute>
+        } />
         <Route path="/portal/tests/:attemptId" element={
           <ProtectedRoute allowedRoles={['student']}><TestTaking /></ProtectedRoute>
         } />
@@ -144,6 +147,9 @@ function App() {
         } />
         <Route path="/portal/teacher/tests" element={
           <ProtectedRoute allowedRoles={['teacher']}><TeacherTests /></ProtectedRoute>
+        } />
+        <Route path="/portal/teacher/exams" element={
+          <ProtectedRoute allowedRoles={['teacher']}><TeacherTests kind="exam" /></ProtectedRoute>
         } />
         <Route path="/portal/teacher/tests/:testId" element={
           <ProtectedRoute allowedRoles={['teacher']}><TestEditor /></ProtectedRoute>

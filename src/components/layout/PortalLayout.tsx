@@ -55,6 +55,7 @@ const PortalLayout = ({ children, title }: PortalLayoutProps) => {
     { label: 'Register', icon: <CalendarCheck size={20} />, path: '/portal/teacher/register', show: isTeacher && !isSubTeacher },
     { label: 'My Attendance', icon: <CalendarCheck size={20} />, path: '/portal/attendance', show: !isTeacher && !isAdmin },
     { label: 'Tests', icon: <ClipboardCheck size={20} />, path: isTeacher ? '/portal/teacher/tests' : '/portal/tests', show: !isAdmin },
+    { label: 'Exams', icon: <GraduationCap size={20} />, path: isTeacher ? '/portal/teacher/exams' : '/portal/exams', show: !isAdmin },
     { label: 'Assignments', icon: <FileText size={20} />, path: isTeacher ? '/portal/teacher/assignments' : '/portal/assignments', show: !isAdmin },
     { label: isSubTeacher ? 'Enter Marks' : isTeacher ? 'Report Cards' : 'Academic Results', icon: <GraduationCap size={20} />, path: isTeacher ? '/portal/teacher/results' : '/portal/results', show: !isAdmin },
     { label: 'Financial / Fees', icon: <CreditCard size={20} />, path: '/portal/fees', show: !isTeacher && !isAdmin },

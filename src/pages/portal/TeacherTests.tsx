@@ -9,9 +9,22 @@ import './Tests.css';
 const emptyInput = { subject: '', title: '', instructions: '' };
 const DEFAULT_DURATION = '30';
 
-const TeacherTests = () => {
+const TeacherTests = ({ kind = 'test' }: { kind?: 'test' | 'exam' }) => {
   const navigate = useNavigate();
-  const { currentUser, tests, createTest, publishTest, closeTest, deleteTest } = useAuth();
+  const { currentUser, tests: allTests, createTest, publishTest, closeTest, deleteTest, subjectsByClass, teachingClasses } = useAuth();
+  const isExam = kind === 'exam';
+  const Word = isExam ? 'Exam' : 'Test';
+  const word = isExam ? 'exam' : 'test';
+  const tests = allTests.filter((t) => t.kind === kind);
+  // Exam marks go onto the report card by subject, so an exam's subject is
+  // picked from the class's subject list (a subject teacher sees only theirs).
+  const className = currentUser?.assignedClass ?? '';
+  const classSubjects = (() => {
+    const all = subjectsByClass[className] ?? [];
+    if (currentUser?.teacherKind !== 'sub') return all;
+    const mine = new Set((teachingClasses.find((c) => c.className === className)?.subjects ?? []).map((s) => s.trim().toLowerCase()));
+    return all.filter((s) => mine.has(s.trim().toLowerCase()));
+  })();
   const [isCreating, setIsCreating] = useState(false);
   const [input, setInput] = useState(emptyInput);
   // Kept as raw text, not a number -- a number-typed value bound
@@ -24,7 +37,7 @@ const TeacherTests = () => {
 
   // What is typed in "Create Test" is kept on this device as it is typed, so
   // a browser refresh does not wipe it.
-  const draftKey = currentUser ? `citadel:draft:test:${currentUser.id}` : null;
+  const draftKey = currentUser ? `citadel:draft:${word}:${currentUser.id}` : null;
   const draft = useLocalDraft(draftKey, { input, durationText }, isCreating && !!(input.title || input.subject || input.instructions));
   const [restored, setRestored] = useState(false);
   useEffect(() => {
@@ -47,9 +60,9 @@ const TeacherTests = () => {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    const payload: NewTestInput = { ...input, durationMinutes: Number(durationText) || 0 };
+    const payload: NewTestInput = { ...input, durationMinutes: Number(durationText) || 0, kind };
     const { error, testId } = await createTest(payload);
-    if (error) { alert('Failed to create test: ' + error); return; }
+    if (error) { alert(`Failed to create ${word}: ` + error); return; }
     draft.clear();
     setRestored(false);
     setIsCreating(false);
@@ -80,21 +93,25 @@ const TeacherTests = () => {
   };
 
   return (
-    <PortalLayout title="Manage Tests">
+    <PortalLayout title={`Manage ${Word}s`}>
       <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
           <div>
-            <h2 style={{ marginBottom: '4px' }}>Tests {currentUser?.assignedClass ? `— ${currentUser.assignedClass}` : ''}</h2>
-            <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>Create timed tests, publish them, and monitor attempts live.</p>
+            <h2 style={{ marginBottom: '4px' }}>{Word}s {currentUser?.assignedClass ? `— ${currentUser.assignedClass}` : ''}</h2>
+            <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>
+              {isExam
+                ? 'Set timed exams the same way as tests. When the exam is done, send the marks to the report card.'
+                : 'Create timed tests, publish them, and monitor attempts live.'}
+            </p>
           </div>
-          <button className="btn btn-primary" onClick={startCreate}><Plus size={18} /> Create Test</button>
+          <button className="btn btn-primary" onClick={startCreate}><Plus size={18} /> Create {Word}</button>
         </div>
 
         <div className="card glass" style={{ padding: '0' }}>
           {tests.length === 0 && (
             <div style={{ textAlign: 'center', padding: '60px', color: 'var(--text-muted)' }}>
               <ClipboardList size={40} style={{ opacity: 0.2, marginBottom: '16px' }} />
-              <p>No tests yet. Create one to get started.</p>
+              <p>No {word}s yet. Create one to get started.</p>
             </div>
           )}
           {tests.map((t) => (
@@ -118,7 +135,7 @@ const TeacherTests = () => {
                   <button className="btn btn-outline sm" disabled={busyId === t.id} onClick={() => handleClose(t.id)}><Lock size={16} /> Close</button>
                 )}
                 {t.status === 'closed' && (
-                  <button className="btn btn-primary sm" disabled={busyId === t.id} onClick={() => handlePublish(t.id)} title="Open this test again, e.g. for a pupil who was ill. Pupils who have not taken it can start it."><RotateCcw size={16} /> Republish</button>
+                  <button className="btn btn-primary sm" disabled={busyId === t.id} onClick={() => handlePublish(t.id)} title={`Open this ${word} again, e.g. for a pupil who was ill. Pupils who have not taken it can start it.`}><RotateCcw size={16} /> Republish</button>
                 )}
                 <button className="icon-btn" title="Delete" disabled={busyId === t.id} onClick={() => handleDelete(t.id, t.title)}><Trash2 size={18} /></button>
               </div>
@@ -130,7 +147,7 @@ const TeacherTests = () => {
       {isCreating && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
           <div className="glass animate-fade-in" style={{ background: 'var(--bg-surface)', padding: '32px', borderRadius: '24px', width: '90%', maxWidth: '440px' }}>
-            <h3 style={{ marginBottom: '24px' }}>Create Test</h3>
+            <h3 style={{ marginBottom: '24px' }}>Create {Word}</h3>
             {restored && (
               <p style={{ fontSize: '13px', padding: '10px 12px', borderRadius: '10px', background: 'var(--accent)', marginBottom: '14px' }}>
                 We kept what you were typing. It is back here.
@@ -144,8 +161,16 @@ const TeacherTests = () => {
               </div>
               <div className="input-group">
                 <label>Subject</label>
-                <input type="text" required placeholder="e.g. Mathematics" value={input.subject} onChange={(e) => setInput({ ...input, subject: e.target.value })}
-                  style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid var(--glass-border)', background: 'var(--bg-light)' }} />
+                {isExam && classSubjects.length > 0 ? (
+                  <select required value={input.subject} onChange={(e) => setInput({ ...input, subject: e.target.value })}
+                    style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid var(--glass-border)', background: 'var(--bg-light)' }}>
+                    <option value="">Choose the subject…</option>
+                    {classSubjects.map((s) => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                ) : (
+                  <input type="text" required placeholder="e.g. Mathematics" value={input.subject} onChange={(e) => setInput({ ...input, subject: e.target.value })}
+                    style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid var(--glass-border)', background: 'var(--bg-light)' }} />
+                )}
               </div>
               <div className="input-group">
                 <label>Instructions (optional)</label>

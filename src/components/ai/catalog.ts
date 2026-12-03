@@ -39,6 +39,7 @@ export const PAGES: AiPage[] = [
   { key: 'dashboard', label: 'My portal dashboard', path: '/portal', roles: PUPIL },
   { key: 'assignments', label: 'My assignments (homework)', path: '/portal/assignments', roles: PUPIL },
   { key: 'tests', label: 'My tests', path: '/portal/tests', roles: PUPIL },
+  { key: 'exams', label: 'My exams', path: '/portal/exams', roles: PUPIL },
   { key: 'results', label: 'My results and report cards', path: '/portal/results', roles: PUPIL },
   { key: 'attendance', label: 'My attendance', path: '/portal/attendance', roles: PUPIL },
   { key: 'portal_fees', label: 'My fees and payment receipts', path: '/portal/fees', roles: PUPIL },
@@ -49,6 +50,7 @@ export const PAGES: AiPage[] = [
   { key: 'my_pupils', label: 'My pupils (class list)', path: '/portal/teacher/students', roles: TEACHER },
   { key: 'teacher_assignments', label: 'Post and mark assignments', path: '/portal/teacher/assignments', roles: TEACHER },
   { key: 'teacher_tests', label: 'Create and manage tests', path: '/portal/teacher/tests', roles: TEACHER },
+  { key: 'teacher_exams', label: 'Create and manage exams', path: '/portal/teacher/exams', roles: TEACHER },
   { key: 'report_cards', label: 'Enter results / report cards', path: '/portal/teacher/results', roles: TEACHER },
 
   // Portal -- admins

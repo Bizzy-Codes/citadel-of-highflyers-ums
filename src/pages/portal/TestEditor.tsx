@@ -48,6 +48,8 @@ const TestEditor = () => {
   const { testId } = useParams();
   const { tests, getTestQuestions, saveQuestion, deleteQuestion, reorderQuestions, publishTest, closeTest } = useAuth();
   const test = tests.find((t) => t.id === testId);
+  const listPath = test?.kind === 'exam' ? '/portal/teacher/exams' : '/portal/teacher/tests';
+  const Word = test?.kind === 'exam' ? 'Exam' : 'Test';
 
   const [questions, setQuestions] = useState<TestQuestion[]>([]);
   const [loading, setLoading] = useState(true);
@@ -203,18 +205,18 @@ const TestEditor = () => {
     return (
       <PortalLayout title="Test Editor">
         <div className="card glass" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
-          Test not found, or still loading. <Link to="/portal/teacher/tests">Back to Tests</Link>
+          Not found, or still loading. <Link to="/portal/teacher/tests">Back to Tests</Link> &middot; <Link to="/portal/teacher/exams">Back to Exams</Link>
         </div>
       </PortalLayout>
     );
   }
 
   return (
-    <PortalLayout title="Test Editor">
+    <PortalLayout title={`${Word} Editor`}>
       <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
         <div>
-          <Link to="/portal/teacher/tests" className="back-link" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)', fontSize: '14px', marginBottom: '16px' }}>
-            <ArrowLeft size={16} /> Back to Tests
+          <Link to={listPath} className="back-link" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)', fontSize: '14px', marginBottom: '16px' }}>
+            <ArrowLeft size={16} /> Back to {Word}s
           </Link>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
             <div>

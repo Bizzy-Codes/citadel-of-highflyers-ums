@@ -22,9 +22,12 @@ const isAnswered = (d?: AnswerDraft) => !!(d?.selectedOption || (d?.essayText &&
 const TestTaking = () => {
   const { attemptId } = useParams();
   const navigate = useNavigate();
-  const { currentUser, getAttemptById, getAttemptQuestions, saveTestAnswer, submitTestAttempt, recordTestViolation } = useAuth();
+  const { currentUser, tests, getAttemptById, getAttemptQuestions, saveTestAnswer, submitTestAttempt, recordTestViolation } = useAuth();
 
   const [attempt, setAttempt] = useState<TestAttempt | null>(null);
+  const isExam = tests.find((t) => t.id === attempt?.testId)?.kind === 'exam';
+  const backPath = isExam ? '/portal/exams' : '/portal/tests';
+  const backLabel = isExam ? 'Back to My Exams' : 'Back to My Tests';
   const [questions, setQuestions] = useState<AttemptQuestion[]>([]);
   const [questionsError, setQuestionsError] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, AnswerDraft>>({});
@@ -175,7 +178,7 @@ const TestTaking = () => {
         <XCircle size={56} />
         <h2>Test Terminated</h2>
         <p>Your test was ended after 3 warnings for leaving the test window. Your teacher has been notified. If this was a mistake, ask your teacher to reopen it &mdash; this page will pick the test back up by itself.</p>
-        <button className="btn btn-primary" onClick={() => navigate('/portal/tests')}>Back to My Tests</button>
+        <button className="btn btn-primary" onClick={() => navigate(backPath)}>{backLabel}</button>
       </div>
     );
   }
@@ -196,7 +199,7 @@ const TestTaking = () => {
         <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
           Multiple-choice questions are marked straight away. If there were any writing questions, your teacher will mark those and your score may go up.
         </p>
-        <button className="btn btn-primary" onClick={() => navigate('/portal/tests')}>Back to My Tests</button>
+        <button className="btn btn-primary" onClick={() => navigate(backPath)}>{backLabel}</button>
       </div>
     );
   }
@@ -227,7 +230,7 @@ const TestTaking = () => {
           <button className="btn sm" style={{ background: '#fff', color: 'var(--error, #dc2626)' }} onClick={handleSubmit} disabled={submitting}>
             Try again
           </button>
-          <button className="btn sm btn-outline" style={{ borderColor: '#fff', color: '#fff' }} onClick={() => navigate('/portal/tests')}>
+          <button className="btn sm btn-outline" style={{ borderColor: '#fff', color: '#fff' }} onClick={() => navigate(backPath)}>
             Leave &amp; tell teacher
           </button>
         </div>

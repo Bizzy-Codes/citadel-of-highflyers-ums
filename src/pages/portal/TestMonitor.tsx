@@ -6,7 +6,7 @@ import {
   type TestAttempt, type TestAnswerForGrading, type ExamViolation,
   type AttemptProgress, type TestSnapshot,
 } from '../../context/AuthContext';
-import { ArrowLeft, RefreshCw, AlertTriangle, FileText, Camera, VideoOff, Sparkles, Radio, RotateCcw, Play } from 'lucide-react';
+import { ArrowLeft, RefreshCw, AlertTriangle, FileText, Camera, VideoOff, Sparkles, Radio, RotateCcw, Play, GraduationCap } from 'lucide-react';
 import { useTestVideoWall, type WallState } from '../../hooks/useTestVideoWall';
 import './Tests.css';
 
@@ -45,9 +45,24 @@ const TestMonitor = () => {
   const {
     tests, getAttemptsForTest, subscribeToTestAttempts, getViolationsForTest, subscribeToTestViolations,
     sweepExpiredAttempts, getAnswersForAttempt, gradeEssayAnswer,
-    getAttemptProgress, subscribeToTestSnapshots, reopenTestAttempt,
+    getAttemptProgress, subscribeToTestSnapshots, reopenTestAttempt, syncExamToResults,
   } = useAuth();
   const test = tests.find((t) => t.id === testId);
+  const isExam = test?.kind === 'exam';
+  const listPath = isExam ? '/portal/teacher/exams' : '/portal/teacher/tests';
+  const Word = isExam ? 'Exam' : 'Test';
+  const [sending, setSending] = useState(false);
+  const handleSendToResults = async () => {
+    if (!test) return;
+    if (!confirm(`Send every pupil's ${test.subject} exam mark (scaled to 60) to the report card?
+
+This fills the EXAM column for ${test.subject}. CA1 and CA2 already entered are kept. Pupils who were terminated or did not take the exam are left for you to fill in by hand.`)) return;
+    setSending(true);
+    const { error, count } = await syncExamToResults(test.id);
+    setSending(false);
+    if (error) { alert('Could not send the marks: ' + error); return; }
+    alert(`${count ?? 0} pupil${count === 1 ? '' : 's'}' ${test.subject} exam marks are now on the report card.`);
+  };
 
   const [attempts, setAttempts] = useState<TestAttempt[]>([]);
   const [violations, setViolations] = useState<ExamViolation[]>([]);
@@ -164,7 +179,7 @@ const TestMonitor = () => {
     return (
       <PortalLayout title="Live Monitor">
         <div className="card glass" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
-          Test not found, or still loading. <Link to="/portal/teacher/tests">Back to Tests</Link>
+          Not found, or still loading. <Link to="/portal/teacher/tests">Back to Tests</Link> &middot; <Link to="/portal/teacher/exams">Back to Exams</Link>
         </div>
       </PortalLayout>
     );
@@ -174,10 +189,17 @@ const TestMonitor = () => {
     <PortalLayout title="Live Monitor">
       <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
         <div>
-          <Link to="/portal/teacher/tests" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)', fontSize: '14px', marginBottom: '16px' }}>
-            <ArrowLeft size={16} /> Back to Tests
+          <Link to={listPath} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)', fontSize: '14px', marginBottom: '16px' }}>
+            <ArrowLeft size={16} /> Back to {Word}s
           </Link>
-          <h2>{test.title} — Live Monitor</h2>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+            <h2>{test.title} — Live Monitor</h2>
+            {isExam && (
+              <button className="btn btn-primary sm" disabled={sending} onClick={handleSendToResults} title="Put every pupil's exam mark on the report card for this subject">
+                <GraduationCap size={16} /> {sending ? 'Sending…' : 'Send marks to results'}
+              </button>
+            )}
+          </div>
           <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>
             {test.subject} &middot; {attempts.length} attempt{attempts.length === 1 ? '' : 's'} &middot; {liveAttempts.length} in progress now
           </p>
@@ -199,7 +221,7 @@ const TestMonitor = () => {
             Live video from each pupil's webcam. Streams go straight to this screen and are never saved.
           </p>
           {liveAttempts.length === 0 ? (
-            <p style={{ color: 'var(--text-muted)', fontSize: '13px' }}>No pupils are taking this test right now.</p>
+            <p style={{ color: 'var(--text-muted)', fontSize: '13px' }}>No pupils are taking this {Word.toLowerCase()} right now.</p>
           ) : (
             <div className="live-wall">
               {liveAttempts.map((a) => {
