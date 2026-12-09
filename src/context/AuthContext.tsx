@@ -5,6 +5,7 @@ import { gradeFromScore } from '../lib/grading';
 import type { CalendarTable } from '../lib/calendarExtract';
 import { siblingLoginEmail, isEmailTakenError, CLASSES } from '../lib/accounts';
 import { unlinkPushFromThisPhone } from '../lib/push';
+import { withTimeout } from '../lib/withTimeout';
 import type { UnreadTarget } from '../lib/messageNav';
 
 // supabase-js's functions.invoke() only ever surfaces a generic
@@ -2726,7 +2727,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const getAttemptById = async (attemptId: string): Promise<TestAttempt | null> => {
-    const { data, error } = await supabase.from('test_attempts').select('*').eq('id', attemptId).maybeSingle();
+    const { data, error } = await withTimeout(
+      (signal) => supabase.from('test_attempts').select('*').eq('id', attemptId).abortSignal(signal).maybeSingle(),
+      10000,
+    );
     if (error) { console.error('getAttemptById failed', error); return null; }
     return data ? mapTestAttemptRow(data) : null;
   };
@@ -2748,16 +2752,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const saveTestAnswer = async (attemptId: string, questionId: string, answer: { selectedOption?: string; essayText?: string }) => {
-    const { error } = await supabase.rpc('save_test_answer', {
-      p_attempt_id: attemptId, p_question_id: questionId,
-      p_selected_option: answer.selectedOption ?? null, p_essay_text: answer.essayText ?? null,
-    });
+    const { error } = await withTimeout(
+      (signal) => supabase.rpc('save_test_answer', {
+        p_attempt_id: attemptId, p_question_id: questionId,
+        p_selected_option: answer.selectedOption ?? null, p_essay_text: answer.essayText ?? null,
+      }).abortSignal(signal),
+      10000,
+    );
     return { error: error?.message ?? null };
   };
 
   const submitTestAttempt = async (attemptId: string) => {
     try {
-      const { data, error } = await supabase.rpc('submit_test_attempt', { p_attempt_id: attemptId });
+      const { data, error } = await withTimeout(
+        (signal) => supabase.rpc('submit_test_attempt', { p_attempt_id: attemptId }).abortSignal(signal),
+        15000,
+        'Submitting is taking too long -- check your connection and try again.',
+      );
       if (error) return { error: error.message };
       // PostgREST returns the TABLE(...) result as an array. If it ever
       // comes back empty/null, DON'T let `row.score` throw -- the test

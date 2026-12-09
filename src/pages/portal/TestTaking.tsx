@@ -103,23 +103,33 @@ const TestTaking = () => {
     setSubmitError(null);
     try {
       await flushSaves();
-      const { error, score, maxScore, status: newStatus } = await submitTestAttempt(attemptId);
-      if (error) {
+      let result = await submitTestAttempt(attemptId);
+      if (result.error) {
+        // Most failures here are a single dropped packet on a shaky
+        // connection, not a real problem -- give it one quick automatic
+        // retry before bothering the pupil.
+        result = await submitTestAttempt(attemptId);
+      }
+      if (result.error) {
         // The attempt may already have been closed server-side (expiry,
-        // strike limit, a double-tap). Refetch the authoritative state:
-        // if it's finished, show the result screen; only if it's really
-        // still open do we surface the error so the pupil can retry.
-        await loadAll();
+        // strike limit, a double-tap, or a submit that actually went
+        // through but whose response never made it back on a bad
+        // connection). Check the authoritative status directly -- NOT a
+        // full loadAll(), which also re-fetches the question list and
+        // used to blank the pupil's screen if that second request hit
+        // the same flaky network. Their answers are safe either way:
+        // each one was already saved as they answered it.
         const fresh = await getAttemptById(attemptId);
         if (fresh && fresh.status !== 'in_progress') {
+          setAttempt(fresh);
           setFinalResult({ score: fresh.score ?? 0, maxScore: fresh.maxScore });
         } else {
-          setSubmitError(error);
+          setSubmitError(result.error);
         }
         return;
       }
-      setFinalResult({ score: score ?? 0, maxScore: maxScore ?? 0 });
-      setAttempt((prev) => prev ? { ...prev, status: (newStatus as TestAttempt['status']) ?? 'submitted' } : prev);
+      setFinalResult({ score: result.score ?? 0, maxScore: result.maxScore ?? 0 });
+      setAttempt((prev) => prev ? { ...prev, status: (result.status as TestAttempt['status']) ?? 'submitted' } : prev);
     } catch (e) {
       setSubmitError(e instanceof Error ? e.message : 'Could not submit. Check your connection and try again.');
     } finally {
