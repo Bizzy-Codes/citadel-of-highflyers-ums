@@ -257,6 +257,14 @@
   font-size: 11px;
 }
 
+.report-card-footer .signature-image {
+  display: block;
+  max-height: 36px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
 @media print {
   @page {
     size: A4 portrait;

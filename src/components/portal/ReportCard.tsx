@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { User, Result, ReportCardData, SubjectStats } from '../../context/AuthContext';
 import { gradeFromScore, commentFromGrade, pointsForRating, GRADING_SYSTEM } from '../../lib/grading';
+import { isSignatureImage } from '../../lib/signatureScan';
 import logo from '../../assets/logo.jpg';
 import { User as UserIcon } from 'lucide-react';
 import './ReportCard.css';
@@ -218,12 +219,16 @@ const ReportCard = ({ student, term, session, results, reportCard, subjectStats,
         <div>
           <span>Head Master's Comment</span>
           <p>{reportCard?.headmasterComment || '-'}</p>
-          <p className="signature">{reportCard?.headmasterSignature || ''}</p>
+          {isSignatureImage(reportCard?.headmasterSignature)
+            ? <img src={reportCard?.headmasterSignature} alt="Head Master's signature" className="signature signature-image" />
+            : <p className="signature">{reportCard?.headmasterSignature || ''}</p>}
         </div>
         <div>
           <span>Class Teacher's Comment</span>
           <p>{reportCard?.classTeacherComment || '-'}</p>
-          <p className="signature">{reportCard?.classTeacherSignature || ''}</p>
+          {isSignatureImage(reportCard?.classTeacherSignature)
+            ? <img src={reportCard?.classTeacherSignature} alt="Class Teacher's signature" className="signature signature-image" />
+            : <p className="signature">{reportCard?.classTeacherSignature || ''}</p>}
         </div>
       </div>
     </div>

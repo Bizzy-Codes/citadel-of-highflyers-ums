@@ -15,6 +15,7 @@ import {
   Save
 } from 'lucide-react';
 import OCRResultExtractor from '../../components/portal/OCRResultExtractor';
+import SignatureCapture from '../../components/portal/SignatureCapture';
 import DateWheelInput from '../../components/common/DateWheelInput';
 
 const ClassManagement = () => {
@@ -547,24 +548,18 @@ const ClassManagement = () => {
                       )}
                    </div>
                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                      <div className="input-group">
-                        <label>Head Master's Signature</label>
-                        <input
-                          type="text" placeholder="Typed name"
-                          value={reportCard.headmasterSignature ?? ''}
-                          onChange={e => setReportCard({...reportCard, headmasterSignature: e.target.value})}
-                          style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid var(--glass-border)', background: 'var(--bg-light)' }}
-                        />
-                      </div>
-                      <div className="input-group">
-                        <label>Class Teacher's Signature</label>
-                        <input
-                          type="text" placeholder="Typed name"
-                          value={reportCard.classTeacherSignature ?? ''}
-                          onChange={e => setReportCard({...reportCard, classTeacherSignature: e.target.value})}
-                          style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid var(--glass-border)', background: 'var(--bg-light)' }}
-                        />
-                      </div>
+                      <SignatureCapture
+                        label="Head Master's Signature"
+                        role="headmaster"
+                        value={reportCard.headmasterSignature}
+                        onChange={(v) => setReportCard({ ...reportCard, headmasterSignature: v })}
+                      />
+                      <SignatureCapture
+                        label="Class Teacher's Signature"
+                        role="classTeacher"
+                        value={reportCard.classTeacherSignature}
+                        onChange={(v) => setReportCard({ ...reportCard, classTeacherSignature: v })}
+                      />
                    </div>
 
                    <div style={{ display: 'flex', gap: '12px', marginTop: '12px' }}>
