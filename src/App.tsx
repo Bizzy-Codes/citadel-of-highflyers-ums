@@ -15,6 +15,9 @@ import Results from './pages/portal/Results'
 import TeacherResults from './pages/portal/TeacherResults'
 import Messages from './pages/portal/Messages'
 import Spotlight from './pages/portal/Spotlight'
+import Lessons from './pages/portal/Lessons'
+import LessonPlay from './pages/portal/LessonPlay'
+import TeacherLessons from './pages/portal/TeacherLessons'
 import TeacherDashboard from './pages/portal/TeacherDashboard'
 import AdminDashboard from './pages/portal/AdminDashboard'
 import UserManagement from './pages/portal/UserManagement'
@@ -127,6 +130,15 @@ function App() {
         } />
         <Route path="/portal/spotlight" element={
           <ProtectedRoute><Spotlight /></ProtectedRoute>
+        } />
+        <Route path="/portal/lessons" element={
+          <ProtectedRoute><Lessons /></ProtectedRoute>
+        } />
+        <Route path="/portal/lessons/:levelId" element={
+          <ProtectedRoute><LessonPlay /></ProtectedRoute>
+        } />
+        <Route path="/portal/teacher/lessons" element={
+          <ProtectedRoute allowedRoles={['teacher', 'admin']}><TeacherLessons /></ProtectedRoute>
         } />
         <Route path="/portal/support" element={
           <ProtectedRoute><Support /></ProtectedRoute>

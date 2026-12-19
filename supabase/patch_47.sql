@@ -50,6 +50,7 @@ begin
     raise exception 'Choose a valid term and session';
   end if;
 
+
   select * into v_test from public.tests where id = p_test_id;
   if not found then raise exception 'Exam not found'; end if;
   if v_test.kind <> 'exam' then raise exception 'This is a test, not an exam'; end if;

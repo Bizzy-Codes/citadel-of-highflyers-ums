@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import PortalLayout from '../../components/layout/PortalLayout';
 import ReportCard from '../../components/portal/ReportCard';
+import SignatureCapture from '../../components/portal/SignatureCapture';
 import { useAuth, type Result, type ReportCardData, type SubjectStats, type User } from '../../context/AuthContext';
 import { RATING_OPTIONS, gradeFromScore } from '../../lib/grading';
+import { getSuggestedComments, addCommentToHistory } from '../../lib/commentHistory';
 import { Download, Pencil, Users, X, Save, ClipboardList, Calculator, Send } from 'lucide-react';
 import DateWheelInput from '../../components/common/DateWheelInput';
 
@@ -191,13 +193,21 @@ const TeacherResults = () => {
     setReloadKey((k) => k + 1); // pull fresh stats + report card
   };
 
-  const openEdit = () => { setEditDraft(reportCard ?? {}); setIsEditing(true); };
+  const [commentSuggestions, setCommentSuggestions] = useState<{ headmaster: string[]; classTeacher: string[] }>({ headmaster: [], classTeacher: [] });
+
+  const openEdit = () => {
+    setEditDraft(reportCard ?? {});
+    setCommentSuggestions({ headmaster: getSuggestedComments('headmaster'), classTeacher: getSuggestedComments('classTeacher') });
+    setIsEditing(true);
+  };
 
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedStudent) return;
     setSaving(true);
     await upsertReportCard(selectedStudent.id, term, session, editDraft);
+    if (editDraft.headmasterComment) addCommentToHistory('headmaster', editDraft.headmasterComment);
+    if (editDraft.classTeacherComment) addCommentToHistory('classTeacher', editDraft.classTeacherComment);
     setReportCard(editDraft);
     setSaving(false);
     setIsEditing(false);
@@ -394,21 +404,41 @@ const TeacherResults = () => {
               <h4 style={{ marginTop: '8px' }}>Comments & Signatures</h4>
               <div className="input-group">
                 <label>Head Master's Comment</label>
-                <input type="text" value={editDraft.headmasterComment ?? ''} onChange={(e) => setEditDraft({ ...editDraft, headmasterComment: e.target.value })} style={inputStyle} />
+                <input
+                  type="text" list="headmaster-comment-suggestions"
+                  value={editDraft.headmasterComment ?? ''}
+                  onChange={(e) => setEditDraft({ ...editDraft, headmasterComment: e.target.value })}
+                  style={inputStyle}
+                />
+                <datalist id="headmaster-comment-suggestions">
+                  {commentSuggestions.headmaster.map((s, i) => <option key={i} value={s} />)}
+                </datalist>
               </div>
               <div className="input-group">
                 <label>Class Teacher's Comment</label>
-                <input type="text" value={editDraft.classTeacherComment ?? ''} onChange={(e) => setEditDraft({ ...editDraft, classTeacherComment: e.target.value })} style={inputStyle} />
+                <input
+                  type="text" list="class-teacher-comment-suggestions"
+                  value={editDraft.classTeacherComment ?? ''}
+                  onChange={(e) => setEditDraft({ ...editDraft, classTeacherComment: e.target.value })}
+                  style={inputStyle}
+                />
+                <datalist id="class-teacher-comment-suggestions">
+                  {commentSuggestions.classTeacher.map((s, i) => <option key={i} value={s} />)}
+                </datalist>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div className="input-group">
-                  <label>Head Master's Signature</label>
-                  <input type="text" placeholder="Typed name" value={editDraft.headmasterSignature ?? ''} onChange={(e) => setEditDraft({ ...editDraft, headmasterSignature: e.target.value })} style={inputStyle} />
-                </div>
-                <div className="input-group">
-                  <label>Class Teacher's Signature</label>
-                  <input type="text" placeholder="Typed name" value={editDraft.classTeacherSignature ?? ''} onChange={(e) => setEditDraft({ ...editDraft, classTeacherSignature: e.target.value })} style={inputStyle} />
-                </div>
+                <SignatureCapture
+                  label="Head Master's Signature"
+                  role="headmaster"
+                  value={editDraft.headmasterSignature}
+                  onChange={(v) => setEditDraft({ ...editDraft, headmasterSignature: v })}
+                />
+                <SignatureCapture
+                  label="Class Teacher's Signature"
+                  role="classTeacher"
+                  value={editDraft.classTeacherSignature}
+                  onChange={(v) => setEditDraft({ ...editDraft, classTeacherSignature: v })}
+                />
               </div>
 
               <div style={{ display: 'flex', gap: '12px', marginTop: '12px' }}>
