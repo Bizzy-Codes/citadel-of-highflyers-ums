@@ -3,7 +3,7 @@ import PortalLayout from '../../components/layout/PortalLayout';
 import ReportCard from '../../components/portal/ReportCard';
 import { useAuth, type Result, type ReportCardData, type SubjectStats, type User } from '../../context/AuthContext';
 import { RATING_OPTIONS, gradeFromScore } from '../../lib/grading';
-import { Download, Pencil, Users, X, Save, ClipboardList, Calculator } from 'lucide-react';
+import { Download, Pencil, Users, X, Save, ClipboardList, Calculator, Send } from 'lucide-react';
 import DateWheelInput from '../../components/common/DateWheelInput';
 
 const PSYCHOMOTOR_FIELDS = [
@@ -42,7 +42,7 @@ const rowHasMarks = (r: ScoreRow) => n(r.ca1) > 0 || n(r.ca2) > 0 || n(r.exam) >
 const TeacherResults = () => {
   const {
     currentUser, students, academicCalendar, subjectsByClass,
-    getReportCard, upsertReportCard, getSubjectStats, saveSubjectResults, teachingClasses,
+    getReportCard, upsertReportCard, getSubjectStats, saveSubjectResults, publishResults, teachingClasses,
   } = useAuth();
 
   const className = currentUser?.assignedClass ?? '';
@@ -69,6 +69,34 @@ const TeacherResults = () => {
     () => (subjectsByClass[className] ?? []).filter((s) => !isSubTeacher || mySubjects.has(s.trim().toLowerCase())),
     [subjectsByClass, className, isSubTeacher, mySubjects],
   );
+
+  // Every saved mark lands as a draft (invisible to pupils) until this
+  // teacher hits Publish Results -- counted here across the whole
+  // class, for this term/session, limited to the subjects this
+  // teacher is the one entering (so a subject teacher's count never
+  // includes marks another teacher hasn't published yet).
+  const unpublishedCount = useMemo(() => {
+    let count = 0;
+    for (const s of classStudents) {
+      for (const r of s.results ?? []) {
+        if (r.term === term && r.session === session && r.published === false && classSubjects.includes(r.subject)) count++;
+      }
+    }
+    return count;
+  }, [classStudents, term, session, classSubjects]);
+  const [publishing, setPublishing] = useState(false);
+
+  const handlePublish = async () => {
+    if (unpublishedCount === 0) return;
+    const ok = window.confirm(
+      `Publish ${unpublishedCount} result${unpublishedCount === 1 ? '' : 's'} for ${className} -- ${term}, ${session}?\n\nEvery pupil in the class will be able to see these marks right away.`
+    );
+    if (!ok) return;
+    setPublishing(true);
+    const { error } = await publishResults(classStudents.map((s) => s.id), classSubjects, term, session);
+    setPublishing(false);
+    if (error) { alert('Failed to publish results: ' + error); return; }
+  };
 
   const [selectedId, setSelectedId] = useState('');
   const selectedStudent: User | undefined = useMemo(
@@ -206,6 +234,17 @@ const TeacherResults = () => {
               </div>
             )}
           </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', justifyContent: 'space-between', marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--glass-border)' }}>
+            <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>
+              {unpublishedCount > 0
+                ? <>Pupils in {className || 'your class'} can't see these marks yet &mdash; <strong style={{ color: 'var(--text-main)' }}>{unpublishedCount} unpublished result{unpublishedCount === 1 ? '' : 's'}</strong> for {term}, {session || 'this session'}.</>
+                : <>Everything saved for {term}{session ? `, ${session}` : ''} is published &mdash; pupils can see it.</>}
+            </p>
+            <button className="btn btn-primary sm" onClick={handlePublish} disabled={unpublishedCount === 0 || publishing}>
+              <Send size={16} /> {publishing ? 'Publishing...' : `Publish Results${unpublishedCount > 0 ? ` (${unpublishedCount})` : ''}`}
+            </button>
+          </div>
         </div>
 
         {!selectedStudent && (
@@ -224,7 +263,7 @@ const TeacherResults = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
               <h3 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><Calculator size={18} /> Subject Scores &mdash; {selectedStudent.name}</h3>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                {scoresSaved && <span style={{ color: 'var(--success)', fontSize: '13px', fontWeight: 600 }}>Scores saved.</span>}
+                {scoresSaved && <span style={{ color: 'var(--success)', fontSize: '13px', fontWeight: 600 }}>Scores saved as a draft &mdash; use Publish Results above to make them visible.</span>}
                 <button className="btn btn-primary sm" onClick={handleSaveScores} disabled={savingScores}>
                   <Save size={16} /> {savingScores ? 'Saving...' : 'Save Scores'}
                 </button>

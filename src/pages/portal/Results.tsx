@@ -93,21 +93,29 @@ const Results = () => {
               <h3>Academic History & Past Classes</h3>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', padding: '20px' }}>
-              {history.map((record, idx) => (
-                <div key={idx} className="blend-bg hover-scale" style={{ padding: '20px', borderRadius: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: '1px solid var(--glass-border)' }}>
-                   <div>
-                      <h4 style={{ fontSize: '16px', marginBottom: '4px' }}>{record.grade} Archives</h4>
-                      <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Session: {record.session} | {record.results.length} Subjects Recorded</p>
-                   </div>
-                   <div style={{ display: 'flex', gap: '12px' }}>
-                      <div style={{ textAlign: 'right', marginRight: '20px' }}>
-                         <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>Final GPA</span>
-                         <strong style={{ fontSize: '18px', color: 'var(--primary)' }}>{calculateGPA(record.results)}</strong>
-                      </div>
-                      <button className="icon-btn" title="View Full Report"><ChevronRight size={20} /></button>
-                   </div>
-                </div>
-              ))}
+              {history.map((record, idx) => {
+                // Promotion archives every result a pupil had, draft or
+                // not, so nothing is ever lost -- but a mark the teacher
+                // never published shouldn't start counting once it's
+                // archived either. Filter it back out here, the same
+                // gate the live results table applies at the database.
+                const published = record.results.filter((r) => r.published !== false);
+                return (
+                  <div key={idx} className="blend-bg hover-scale" style={{ padding: '20px', borderRadius: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: '1px solid var(--glass-border)' }}>
+                     <div>
+                        <h4 style={{ fontSize: '16px', marginBottom: '4px' }}>{record.grade} Archives</h4>
+                        <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Session: {record.session} | {published.length} Subjects Recorded</p>
+                     </div>
+                     <div style={{ display: 'flex', gap: '12px' }}>
+                        <div style={{ textAlign: 'right', marginRight: '20px' }}>
+                           <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>Final GPA</span>
+                           <strong style={{ fontSize: '18px', color: 'var(--primary)' }}>{calculateGPA(published)}</strong>
+                        </div>
+                        <button className="icon-btn" title="View Full Report"><ChevronRight size={20} /></button>
+                     </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
