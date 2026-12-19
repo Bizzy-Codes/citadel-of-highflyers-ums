@@ -30,3 +30,16 @@ dist-ssr
 
 # Supabase CLI scratch files
 supabase/.temp/
+
+# Claude Code local settings
+.claude/
+
+# local sales/marketing materials (not part of the app)
+/brag-output*/
+/mockups/
+/proposal.html
+/01-business-playbook.md
+/02-linkedin-x-outreach.md
+/03-proposal-template.md
+/04-product-video-script.md
+/School-Portal-Proposal-Template.pdf

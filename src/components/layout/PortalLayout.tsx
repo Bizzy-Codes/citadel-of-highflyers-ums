@@ -20,7 +20,9 @@ import {
   CalendarCheck,
   CalendarRange,
   Sparkles,
-  Star
+  Star,
+  Rocket,
+  Clapperboard
 } from 'lucide-react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -54,6 +56,8 @@ const PortalLayout = ({ children, title }: PortalLayoutProps) => {
     { label: 'My Pupils', icon: <Users size={20} />, path: '/portal/teacher/students', show: isTeacher },
     { label: 'Register', icon: <CalendarCheck size={20} />, path: '/portal/teacher/register', show: isTeacher && !isSubTeacher },
     { label: 'My Attendance', icon: <CalendarCheck size={20} />, path: '/portal/attendance', show: !isTeacher && !isAdmin },
+    { label: 'My Lessons', icon: <Rocket size={20} />, path: '/portal/lessons', show: !isTeacher && !isAdmin },
+    { label: 'Lesson Builder', icon: <Clapperboard size={20} />, path: '/portal/teacher/lessons', show: isTeacher || isAdmin },
     { label: 'Tests', icon: <ClipboardCheck size={20} />, path: isTeacher ? '/portal/teacher/tests' : '/portal/tests', show: !isAdmin },
     { label: 'Exams', icon: <GraduationCap size={20} />, path: isTeacher ? '/portal/teacher/exams' : '/portal/exams', show: !isAdmin },
     { label: 'Assignments', icon: <FileText size={20} />, path: isTeacher ? '/portal/teacher/assignments' : '/portal/assignments', show: !isAdmin },
