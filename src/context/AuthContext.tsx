@@ -61,6 +61,13 @@ export interface Result {
   ca1?: number;
   ca2?: number;
   exam?: number;
+  // Whether this mark is live on the pupil's report card yet. A
+  // teacher's save leaves it false (a draft only they can see) until
+  // they hit "Publish Results" for the whole class -- see
+  // publishResults below. Defaults true for rows read by anyone who
+  // isn't a teacher/admin (RLS hides drafts from pupils entirely), so
+  // this only ever reads false in a teacher/admin view.
+  published?: boolean;
 }
 
 export interface NewResultInput {
@@ -625,6 +632,12 @@ interface AuthContextType {
     rows: { subject: string; ca1: number; ca2: number; exam: number }[],
     opts?: { skipLimits?: boolean },
   ) => Promise<{ error: string | null }>;
+  publishResults: (
+    studentIds: string[],
+    subjects: string[],
+    term: Result['term'],
+    sessionValue: string,
+  ) => Promise<{ error: string | null }>;
   getReportCard: (studentId: string, term: Result['term'], session: string) => Promise<ReportCardData | null>;
   upsertReportCard: (studentId: string, term: Result['term'], session: string, data: ReportCardData) => Promise<void>;
   getSubjectStats: (studentId: string, subject: string, term: Result['term'], session: string) => Promise<SubjectStats | null>;
@@ -798,6 +811,7 @@ const mapProfileRow = (row: any): User => ({
   results: (row.results ?? []).map((r: any) => ({
     id: r.id, subject: r.subject, score: r.score, grade: r.grade, term: r.term, session: r.session, createdAt: r.created_at,
     ca1: r.ca1 ?? undefined, ca2: r.ca2 ?? undefined, exam: r.exam ?? undefined,
+    published: r.published ?? true,
   })),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   history: (row.academic_history ?? []).map((h: any) => ({
@@ -1723,6 +1737,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (insError) return { error: insError.message };
     }
     if (session?.user.id === studentId) await refreshCurrentProfile(studentId);
+    await refreshProfiles();
+    return { error: null };
+  };
+
+  // Makes a batch of draft results live on pupils' report cards at
+  // once -- the "Publish Results" button. Every save through
+  // saveSubjectResults lands as a draft (published = false by default
+  // in the database) that only the teacher/admin can see; nothing
+  // reaches a pupil's own report card until this flips it to true.
+  // Scoped to rows that are still drafts, for the subjects and pupils
+  // passed in, so a sub-teacher publishing only touches their own
+  // subjects and a re-save after publishing needs its own publish.
+  // RLS still enforces that a teacher can only update their own
+  // class's rows, same as insert/delete.
+  const publishResults = async (
+    studentIds: string[],
+    subjects: string[],
+    term: Result['term'],
+    sessionValue: string,
+  ): Promise<{ error: string | null }> => {
+    if (studentIds.length === 0 || subjects.length === 0) return { error: null };
+    const { error } = await supabase.from('results')
+      .update({ published: true })
+      .in('student_id', studentIds)
+      .in('subject', subjects)
+      .eq('term', term)
+      .eq('session', sessionValue)
+      .eq('published', false);
+    if (error) return { error: error.message };
     await refreshProfiles();
     return { error: null };
   };
@@ -3178,7 +3221,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       students, staff, currentUser, loading,
       login, logout, registerStudent, registerStaff, requestPasswordReset, verifyRecoveryOtp, updatePassword, createUser,
       markWelcomeSeen,
-      updateUser, uploadAvatar, removeAvatar, adminUploadAvatar, adminRemoveAvatar, deleteUser, approveTeacher, promoteStudent, addResult, saveSubjectResults, importAdmissionDetails, linkProfileToApplication, getUnassignedStudents, assignStudentToClass,
+      updateUser, uploadAvatar, removeAvatar, adminUploadAvatar, adminRemoveAvatar, deleteUser, approveTeacher, promoteStudent, addResult, saveSubjectResults, publishResults, importAdmissionDetails, linkProfileToApplication, getUnassignedStudents, assignStudentToClass,
       getReportCard, upsertReportCard, getSubjectStats,
       subjectsByClass, updateSubjects, timetables, updateTimetable,
       notifications, addNotification, uploadAnnouncementImage, unreadMessageCount, refreshUnreadMessages, exportData,

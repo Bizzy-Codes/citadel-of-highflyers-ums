@@ -156,9 +156,6 @@ const ReportCard = ({ student, term, session, results, reportCard, subjectStats,
             <th>2nd CA (20)</th>
             <th>Exam (60)</th>
             <th>Total (100)</th>
-            <th>Lowest</th>
-            <th>Average</th>
-            <th>Highest</th>
             <th>Grade</th>
             <th>Comment</th>
           </tr>
@@ -169,11 +166,10 @@ const ReportCard = ({ student, term, session, results, reportCard, subjectStats,
               return (
                 <tr key={`ph-${i}`}>
                   <td>{row.subject}</td>
-                  <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                  <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
                 </tr>
               );
             }
-            const stats = subjectStats[row.subject];
             return (
               <tr key={i}>
                 <td>{row.subject}</td>
@@ -181,15 +177,12 @@ const ReportCard = ({ student, term, session, results, reportCard, subjectStats,
                 <td>{row.ca2 ?? '-'}</td>
                 <td>{row.exam ?? '-'}</td>
                 <td>{row.score}</td>
-                <td>{stats?.lowest ?? '-'}</td>
-                <td>{stats?.average ?? '-'}</td>
-                <td>{stats?.highest ?? '-'}</td>
                 <td>{row.grade}</td>
                 <td>{commentFromGrade(row.grade)}</td>
               </tr>
             );
           }) : (
-            <tr><td colSpan={10} style={{ textAlign: 'center', padding: '16px' }}>No results recorded for this term yet.</td></tr>
+            <tr><td colSpan={7} style={{ textAlign: 'center', padding: '16px' }}>No results recorded for this term yet.</td></tr>
           )}
         </tbody>
       </table>
