@@ -3,7 +3,7 @@ import type { User, Result, ReportCardData, SubjectStats } from '../../context/A
 import { gradeFromScore, commentFromGrade, pointsForRating, GRADING_SYSTEM } from '../../lib/grading';
 import { isSignatureImage } from '../../lib/signatureScan';
 import logo from '../../assets/logo.jpg';
-import { User as UserIcon } from 'lucide-react';
+import { User as UserIcon, Star } from 'lucide-react';
 import './ReportCard.css';
 
 interface ReportCardProps {
@@ -125,6 +125,12 @@ const ReportCard = ({ student, term, session, results, reportCard, subjectStats,
   return (
     <div ref={outerRef} className="report-card-scale-outer" style={{ height: scaledHeight }}>
     <div ref={innerRef} className="report-card" style={{ transform: `scale(${scale})` }}>
+      <div className="report-card-doodles" aria-hidden="true">
+        {/* top corners sit under the header banner, which bleeds edge-to-edge and covers them -- only the bottom corners are ever visible */}
+        <Star className="rc-doodle-bl" size={12} fill="currentColor" strokeWidth={1} />
+        <Star className="rc-doodle-br" size={12} fill="currentColor" strokeWidth={1} />
+      </div>
+      <div className="report-card-content">
       <div className="report-card-header">
         <img src={logo} alt="" className="report-card-logo" />
         <div className="report-card-title">
@@ -230,6 +236,7 @@ const ReportCard = ({ student, term, session, results, reportCard, subjectStats,
             ? <img src={reportCard?.classTeacherSignature} alt="Class Teacher's signature" className="signature signature-image" />
             : <p className="signature">{reportCard?.classTeacherSignature || ''}</p>}
         </div>
+      </div>
       </div>
     </div>
     </div>

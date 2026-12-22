@@ -5,16 +5,57 @@
 }
 
 .report-card {
-  background: #fff;
+  /* School-colour palette for the printed sheet. Scoped to the card
+     itself (not the app's --primary/--secondary theme tokens) so the
+     report card always looks the same regardless of light/dark mode or
+     future theme changes -- a printed document shouldn't flip colours
+     on you. */
+  --rc-primary: #6b21a8;
+  --rc-primary-light: #8b3fd9;
+  --rc-accent: #f3e8ff;
+  --rc-border: #c9a9de;
+  --rc-gold: #c08a28;
+
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 102% -6%, rgba(107, 33, 168, 0.08), transparent 42%),
+    radial-gradient(circle at -4% 104%, rgba(192, 138, 40, 0.07), transparent 40%),
+    linear-gradient(175deg, #ffffff 0%, #fdfbff 55%, #f6ecfc 100%);
   color: #1a1a1a;
-  border: 2px solid #1a1a1a;
+  border: 2px solid var(--rc-border);
+  border-radius: 14px;
   padding: 20px;
   font-size: 12px;
+  box-shadow: 0 10px 28px -14px rgba(107, 33, 168, 0.35);
   /* A fixed design width optimized for A4 paper (210mm) with standard
      print margins. ReportCard.tsx scales this to fit the screen. */
   width: 820px;
   margin: 0 auto;
   transform-origin: top left;
+}
+
+/* Tiny corner flourishes, sitting entirely inside the card's own padding
+   gutter -- content never starts this close to the edge, so these can
+   never land on top of (or shift) a real field. */
+.report-card-doodles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.report-card-doodles svg {
+  position: absolute;
+  color: var(--rc-gold);
+}
+
+.rc-doodle-bl { bottom: 4px; left: 4px; opacity: 0.5; }
+.rc-doodle-br { bottom: 4px; right: 4px; opacity: 0.5; }
+
+.report-card-content {
+  position: relative;
+  z-index: 1;
 }
 
 .report-card table {
@@ -24,7 +65,7 @@
 
 .report-card th,
 .report-card td {
-  border: 1px solid #333;
+  border: 1px solid var(--rc-border);
   padding: 4px 6px;
   text-align: center;
   line-height: 1.2;
@@ -34,9 +75,17 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 2px solid #1a1a1a;
-  padding-bottom: 8px;
-  margin-bottom: 10px;
+  padding: 10px 12px;
+  margin: -20px -20px 10px;
+  border-radius: 12px 12px 0 0;
+  border-bottom: 3px solid var(--rc-gold);
+  background:
+    radial-gradient(circle at 18% 25%, rgba(255, 255, 255, 0.16) 0 2px, transparent 2px),
+    radial-gradient(circle at 48% 78%, rgba(255, 255, 255, 0.14) 0 2px, transparent 2px),
+    radial-gradient(circle at 78% 30%, rgba(255, 255, 255, 0.16) 0 2px, transparent 2px),
+    radial-gradient(circle at 92% 75%, rgba(255, 255, 255, 0.12) 0 2px, transparent 2px),
+    radial-gradient(circle at 32% 60%, rgba(255, 255, 255, 0.1) 0 2px, transparent 2px),
+    linear-gradient(135deg, var(--rc-primary), var(--rc-primary-light));
 }
 
 .report-card-logo {
@@ -44,6 +93,10 @@
   height: 64px;
   object-fit: contain;
   flex-shrink: 0;
+  background: #fff;
+  border-radius: 50%;
+  padding: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 .report-card-photo {
@@ -52,7 +105,8 @@
   flex-shrink: 0;
   border-radius: 6px;
   overflow: hidden;
-  border: 1px solid #333;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 .report-card-student-photo {
@@ -74,6 +128,7 @@
 .report-card-title {
   flex: 1;
   text-align: center;
+  color: #fff;
 }
 
 .report-card-title h1 {
@@ -81,11 +136,13 @@
   font-weight: 800;
   letter-spacing: 0.5px;
   margin-bottom: 4px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
 .report-card-title p {
   font-size: 11px;
   margin: 2px 0;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .report-card-student-info {
@@ -94,7 +151,9 @@
   gap: 6px 12px;
   margin-bottom: 10px;
   padding: 8px;
-  border: 1px solid #333;
+  background: var(--rc-accent);
+  border: 1px solid var(--rc-border);
+  border-radius: 8px;
 }
 
 .report-card-student-info div {
@@ -104,7 +163,7 @@
 
 .report-card-student-info span {
   font-size: 10px;
-  color: #555;
+  color: var(--rc-primary);
   text-transform: uppercase;
 }
 
@@ -117,7 +176,8 @@
 }
 
 .report-card-subjects th {
-  background: #f0f0f0;
+  background: linear-gradient(180deg, #f3e8ff, #e9d5ff);
+  color: var(--rc-primary);
   font-size: 10px;
   text-transform: uppercase;
 }
@@ -144,7 +204,8 @@
 }
 
 .report-card-domain-table th {
-  background: #f0f0f0;
+  background: linear-gradient(180deg, #f3e8ff, #e9d5ff);
+  color: var(--rc-primary);
   font-size: 10px;
 }
 
@@ -167,7 +228,7 @@
 
 .report-card-domain-table .total-row td {
   font-weight: 700;
-  background: #f7f7f7;
+  background: #f8f1fb;
 }
 
 .report-card-summary {
@@ -185,7 +246,9 @@
 }
 
 .remark-stats div {
-  border: 1px solid #333;
+  border: 1px solid var(--rc-border);
+  border-radius: 6px;
+  background: var(--rc-accent);
   padding: 6px;
   text-align: center;
 }
@@ -193,7 +256,7 @@
 .remark-stats span {
   display: block;
   font-size: 10px;
-  color: #555;
+  color: var(--rc-primary);
   text-transform: uppercase;
 }
 
@@ -202,14 +265,16 @@
 }
 
 .remark-box {
-  border: 1px solid #333;
+  border: 1px solid var(--rc-border);
+  border-left: 4px solid var(--rc-gold);
+  border-radius: 6px;
   padding: 6px;
   min-height: 40px;
 }
 
 .remark-box span {
   font-size: 10px;
-  color: #555;
+  color: var(--rc-primary);
   text-transform: uppercase;
 }
 
@@ -219,7 +284,8 @@
 }
 
 .report-card-grading-system th {
-  background: #f0f0f0;
+  background: linear-gradient(180deg, #f3e8ff, #e9d5ff);
+  color: var(--rc-primary);
   font-size: 10px;
 }
 
@@ -234,14 +300,16 @@
 }
 
 .report-card-footer > div {
-  border: 1px solid #333;
+  border: 1px solid var(--rc-border);
+  border-radius: 6px;
+  background: var(--rc-accent);
   padding: 8px;
   min-height: 60px;
 }
 
 .report-card-footer span {
   font-size: 10px;
-  color: #555;
+  color: var(--rc-primary);
   text-transform: uppercase;
 }
 
@@ -251,7 +319,7 @@
 
 .report-card-footer .signature {
   margin-top: 20px;
-  border-top: 1px solid #333;
+  border-top: 1px solid var(--rc-border);
   padding-top: 4px;
   font-style: italic;
   font-size: 11px;
@@ -332,6 +400,8 @@
     margin: 0 !important;
     padding: 0 !important;
     border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
     font-size: 9.5px;
     display: flex;
     flex-direction: column;
@@ -340,6 +410,11 @@
     /* Cancel the on-screen fit-to-width transform (a React inline
        style, so only an !important stylesheet rule can beat it). */
     transform: none !important;
+  }
+
+  .report-card-header {
+    margin: 0 0 8px;
+    border-radius: 0;
   }
 
   /* Tighten spacing so the whole card lands on a single A4 page. */
