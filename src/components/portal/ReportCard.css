@@ -181,8 +181,8 @@
   margin-bottom: 12px;
 }
 
-.report-card-subjects td:first-child:not([colspan]),
-.report-card-subjects th:first-child {
+.report-card-subjects td:not([colspan]),
+.report-card-subjects th {
   text-align: left;
   padding-left: 10px;
 }

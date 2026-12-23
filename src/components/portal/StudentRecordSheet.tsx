@@ -29,7 +29,7 @@ const StudentRecordSheet = ({ student }: { student: User }) => (
       <div className="record-title">
         <h1>CITADEL OF HIGHFLYERS INT'L ACADEMY</h1>
         <p>B3, Rock Heaven Opposite Deeperlife Bible Church off Goodluck Jonathan Road, (Former Zaria Road), Jos</p>
-        <p>Tel: 08036334689 &nbsp;|&nbsp; Email: citadelofhighflyersintlacademy@gmail.com</p>
+        <p>Tel: 07064970003 &nbsp;|&nbsp; Email: citadelofhighflyersintlacademy@gmail.com</p>
         <h2>Pupil Record</h2>
       </div>
       <div className="record-photo">
