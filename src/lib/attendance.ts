@@ -7,10 +7,10 @@ export const formatShort = (iso: string) => new Date(iso + 'T00:00:00').toLocale
 
 const WEEKDAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
-export const STATUS_META: Record<AttendanceStatus, { label: string; short: string; color: string }> = {
-  present: { label: 'Present', short: 'P', color: 'var(--success)' },
-  absent: { label: 'Absent', short: 'A', color: 'var(--error)' },
-  holiday: { label: 'Holiday', short: 'H', color: 'var(--primary)' },
+export const STATUS_META: Record<AttendanceStatus, { label: string; short: string; color: string; text: string }> = {
+  present: { label: 'Present', short: 'P', color: 'var(--success-solid)', text: 'var(--success)' },
+  absent: { label: 'Absent', short: 'A', color: 'var(--error-solid)', text: 'var(--error)' },
+  holiday: { label: 'Holiday', short: 'H', color: 'var(--primary-solid)', text: 'var(--primary)' },
 };
 
 export interface RegisterWeek {

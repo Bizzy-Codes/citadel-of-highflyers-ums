@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import PortalLayout from '../../components/layout/PortalLayout';
 import ReportCard from '../../components/portal/ReportCard';
-import { Download, ChevronRight, Calendar } from 'lucide-react';
+import ReportCardActions from '../../components/portal/ReportCardActions';
+import { ChevronRight, Calendar } from 'lucide-react';
 import { useAuth, type Result, type ReportCardData, type SubjectStats } from '../../context/AuthContext';
 
 const Results = () => {
@@ -65,7 +66,7 @@ const Results = () => {
           <div style={{ fontSize: '80px', fontWeight: '800', color: 'var(--primary)', lineHeight: '1', margin: '20px 0' }}>{currentGPA}</div>
           <p style={{ fontSize: '18px', fontWeight: '600' }}>GPA Scale 5.0 | {overallGrade}</p>
           <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', marginTop: '30px' }}>
-            <button className="btn btn-primary sm" onClick={() => window.print()}><Download size={18} /> Download Report Card</button>
+            {reportResults.length > 0 && <ReportCardActions showPrint={false} size="sm" />}
           </div>
         </div>
 
@@ -82,6 +83,7 @@ const Results = () => {
               totalInClass={Object.values(subjectStats)[0]?.totalInClass ?? 0}
               classSubjects={classSubjects}
             />
+            {reportResults.length > 0 && <div style={{ marginTop: '20px' }}><ReportCardActions /></div>}
           </div>
         )}
 

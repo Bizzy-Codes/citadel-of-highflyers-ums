@@ -399,7 +399,7 @@ const TeacherRegister = () => {
                               {count > 0 && (
                                 <span style={{
                                   position: 'absolute', top: '-2px', right: '-2px', minWidth: '15px', height: '15px',
-                                  borderRadius: '999px', background: 'var(--primary)', color: 'white',
+                                  borderRadius: '999px', background: 'var(--primary-solid)', color: 'white',
                                   fontSize: '9px', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center',
                                 }}>{count}</span>
                               )}

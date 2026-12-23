@@ -551,6 +551,21 @@ export interface AcademicCalendar {
   currentSession: string;
 }
 
+// "This Term Ends" / "Next Term Begins" for one term, set once by the
+// admin and shown on every report card of that term (patch_50).
+export interface TermDates {
+  term: Result['term'];
+  session: string;
+  termEnds?: string;
+  nextTermBegins?: string;
+}
+
+// The signatures currently registered for a pupil's report card.
+export interface RegisteredSignatures {
+  headmaster?: string;
+  classTeacher?: string;
+}
+
 export type AttendanceStatus = 'present' | 'absent' | 'holiday';
 
 export interface AttendanceRecord {
@@ -754,6 +769,11 @@ interface AuthContextType {
   submitTestAttempt: (attemptId: string) => Promise<{ error: string | null; score?: number; maxScore?: number; status?: string }>;
   recordTestViolation: (attemptId: string) => Promise<{ error: string | null; violationCount?: number; status?: string }>;
   finalizeMyExpiredAttempts: () => Promise<void>;
+  termDates: TermDates[];
+  saveTermDates: (input: TermDates) => Promise<{ error: string | null }>;
+  getMySignature: () => Promise<{ signature: string | null; error: string | null }>;
+  saveMySignature: (signature: string | null) => Promise<{ error: string | null }>;
+  getRegisteredSignatures: (studentId: string) => Promise<RegisteredSignatures>;
   academicCalendar: AcademicCalendar | null;
   updateAcademicCalendar: (input: { term: string; totalWeeks: number; termStartDate: string | null; currentTerm?: string; currentSession?: string }) => Promise<{ error: string | null }>;
   uploadAcademicCalendarDocument: (file: File) => Promise<{ error: string | null }>;
@@ -1147,6 +1167,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [mySubmissions, setMySubmissions] = useState<Record<string, AssignmentSubmission>>({});
   const [tests, setTests] = useState<Test[]>([]);
   const [academicCalendar, setAcademicCalendar] = useState<AcademicCalendar | null>(null);
+  const [termDates, setTermDates] = useState<TermDates[]>([]);
   const [loading, setLoading] = useState(true);
 
   const refreshProfiles = useCallback(async () => {
@@ -1280,6 +1301,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAcademicCalendar(mapAcademicCalendarRow(data));
   }, []);
 
+  const refreshTermDates = useCallback(async () => {
+    const { data, error } = await supabase.from('term_dates').select('term, session, term_ends, next_term_begins');
+    if (error) { console.error('Failed to load term dates', error); return; }
+    setTermDates((data ?? []).map((row) => ({
+      term: row.term, session: row.session,
+      termEnds: row.term_ends ?? undefined, nextTermBegins: row.next_term_begins ?? undefined,
+    })));
+  }, []);
+
   const refreshAll = useCallback(async (userId: string) => {
     await Promise.all([
       refreshCurrentProfile(userId),
@@ -1291,8 +1321,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       refreshMySubmissions(),
       refreshTests(),
       refreshAcademicCalendar(),
+      refreshTermDates(),
     ]);
-  }, [refreshCurrentProfile, refreshProfiles, refreshSubjects, refreshTimetables, refreshNotifications, refreshAssignments, refreshMySubmissions, refreshTests, refreshAcademicCalendar]);
+  }, [refreshCurrentProfile, refreshProfiles, refreshSubjects, refreshTimetables, refreshNotifications, refreshAssignments, refreshMySubmissions, refreshTests, refreshAcademicCalendar, refreshTermDates]);
 
   useEffect(() => {
     let isMounted = true;
@@ -1319,6 +1350,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setMySubmissions({});
         setTests([]);
         setAcademicCalendar(null);
+        setTermDates([]);
       }
     });
 
@@ -3089,6 +3121,49 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { error: null };
   };
 
+  const patch50Error = (message: string) =>
+    /term_dates|registered_signatures/i.test(message) && /does not exist|schema cache/i.test(message)
+      ? 'The database is not ready for this yet -- run patch_50.sql in the Supabase SQL editor.'
+      : message;
+
+  const saveTermDates = async (input: TermDates) => {
+    if (!currentUser) return { error: 'Not signed in' };
+    const { error } = await supabase.from('term_dates').upsert({
+      term: input.term, session: input.session,
+      term_ends: input.termEnds || null, next_term_begins: input.nextTermBegins || null,
+      updated_by: currentUser.id, updated_at: new Date().toISOString(),
+    }, { onConflict: 'term,session' });
+    if (error) return { error: patch50Error(error.message) };
+    await refreshTermDates();
+    return { error: null };
+  };
+
+  // A teacher registers their own signature; the admin registers the
+  // Head Master's. Row-level security allows exactly those two slots.
+  const signatureSlot = currentUser?.role === 'admin' ? 'headmaster' : currentUser?.id;
+
+  const getMySignature = async () => {
+    if (!signatureSlot) return { signature: null, error: 'Not signed in' };
+    const { data, error } = await supabase.from('registered_signatures').select('signature').eq('slot', signatureSlot).maybeSingle();
+    if (error) return { signature: null, error: patch50Error(error.message) };
+    return { signature: (data?.signature as string | undefined) ?? null, error: null };
+  };
+
+  const saveMySignature = async (signature: string | null) => {
+    if (!signatureSlot) return { error: 'Not signed in' };
+    const { error } = signature
+      ? await supabase.from('registered_signatures').upsert({ slot: signatureSlot, signature, updated_at: new Date().toISOString() }, { onConflict: 'slot' })
+      : await supabase.from('registered_signatures').delete().eq('slot', signatureSlot);
+    return { error: error ? patch50Error(error.message) : null };
+  };
+
+  const getRegisteredSignatures = async (studentId: string): Promise<RegisteredSignatures> => {
+    const { data, error } = await supabase.rpc('report_card_signatures', { p_student_id: studentId }).maybeSingle();
+    if (error) { console.error('getRegisteredSignatures failed', error); return {}; }
+    const row = data as { headmaster: string | null; class_teacher: string | null } | null;
+    return { headmaster: row?.headmaster ?? undefined, classTeacher: row?.class_teacher ?? undefined };
+  };
+
   const uploadAcademicCalendarDocument = async (file: File) => {
     if (!currentUser) return { error: 'Not signed in' };
     const path = `calendar/${Date.now()}-${file.name}`;
@@ -3246,6 +3321,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       getMyAttemptForTest, getAttemptById, startTestAttempt, getAttemptQuestions, saveTestAnswer,
       submitTestAttempt, recordTestViolation, finalizeMyExpiredAttempts,
       adminSetPassword,
+      termDates, saveTermDates, getMySignature, saveMySignature, getRegisteredSignatures,
       academicCalendar, updateAcademicCalendar, uploadAcademicCalendarDocument, publishAcademicCalendarTables, publishAcademicCalendarImages, getAcademicCalendarDocumentUrl,
       getClassAttendanceForRange, markClassAttendanceBulk, getMyAttendance, getStudentAttendance,
       getClassAttendanceNotes, upsertAttendanceNote,

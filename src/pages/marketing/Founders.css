@@ -26,7 +26,7 @@
   gap: 12px;
   font-weight: 700;
   color: var(--primary);
-  background: white;
+  background: var(--bg-surface);
   padding: 12px 24px;
   border-radius: 50px;
   box-shadow: var(--shadow-sm);
@@ -35,7 +35,7 @@
 
 .back-btn:hover {
   transform: translateX(-5px);
-  background: var(--primary);
+  background: var(--primary-solid);
   color: white;
 }
 
@@ -172,7 +172,7 @@
   position: absolute;
   top: -20px;
   left: 40px;
-  background: var(--primary);
+  background: var(--primary-solid);
   color: white;
   padding: 12px;
   border-radius: 50%;

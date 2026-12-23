@@ -6,6 +6,7 @@ import { compressImageToTarget } from '../../lib/imageCompression';
 import { User as UserIcon, Mail, Phone, MapPin, Calendar, Save, Edit3, X, Camera, Trash2, Loader2, LogOut } from 'lucide-react';
 import { upperName } from '../../lib/names';
 import PushToggle from '../../components/portal/PushToggle';
+import SignatureSettings from '../../components/portal/SignatureSettings';
 
 const MAX_RAW_BYTES = 15 * 1024 * 1024; // reject truly huge files outright
 const TARGET_UPLOAD_BYTES = 2 * 1024 * 1024; // compress anything above this instead of rejecting it
@@ -91,7 +92,7 @@ const Profile = () => {
             <div style={{ position: 'relative', width: '150px', height: '150px', flexShrink: 0 }}>
               <div style={{
                 width: '150px', height: '150px', borderRadius: '50%',
-                background: currentUser.avatarUrl ? undefined : 'linear-gradient(135deg, var(--primary), var(--secondary))',
+                background: currentUser.avatarUrl ? undefined : 'linear-gradient(135deg, var(--primary-solid), #6B21A8)',
                 color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: '48px', fontWeight: '800', border: '4px solid white', boxShadow: 'var(--shadow-lg)',
                 overflow: 'hidden',
@@ -110,7 +111,7 @@ const Profile = () => {
                 onClick={handleAvatarPick}
                 title="Upload photo"
                 disabled={isSavingAvatar}
-                style={{ position: 'absolute', bottom: '4px', right: '4px', width: '40px', height: '40px', borderRadius: '50%', background: 'var(--primary)', color: 'white', border: '3px solid white', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                style={{ position: 'absolute', bottom: '4px', right: '4px', width: '40px', height: '40px', borderRadius: '50%', background: 'var(--primary-solid)', color: 'white', border: '3px solid white', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
               >
                 <Camera size={18} />
               </button>
@@ -120,7 +121,7 @@ const Profile = () => {
                   onClick={handleAvatarRemove}
                   title="Remove photo"
                   disabled={isSavingAvatar}
-                  style={{ position: 'absolute', bottom: '4px', left: '4px', width: '36px', height: '36px', borderRadius: '50%', background: 'var(--error)', color: 'white', border: '3px solid white', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                  style={{ position: 'absolute', bottom: '4px', left: '4px', width: '36px', height: '36px', borderRadius: '50%', background: 'var(--error-solid)', color: 'white', border: '3px solid white', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
                 >
                   <Trash2 size={16} />
                 </button>
@@ -152,6 +153,9 @@ const Profile = () => {
           </div>
 
           <div style={{ marginTop: '30px' }}><PushToggle /></div>
+
+          {/* Report cards are signed by the class teacher and the Head Master, not by subject teachers. */}
+          {(currentUser.role === 'admin' || (currentUser.role === 'teacher' && currentUser.teacherKind !== 'sub')) && <SignatureSettings />}
 
           <div style={{ marginTop: '30px', borderTop: '1px solid var(--glass-border)', paddingTop: '40px' }}>
             {!isEditing ? (

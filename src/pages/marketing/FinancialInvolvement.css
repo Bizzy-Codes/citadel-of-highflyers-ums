@@ -3,7 +3,9 @@
 .fi-root {
   --fi-purple: #3B1265;
   --fi-purple-mid: #5B2A8C;
-  --fi-gold: #C9922B;
+  --fi-gold: #8F6410;
+  /* Always a light page, so buttons keep the light-mode purple. */
+  --primary: #6B21A8;
   --fi-gold-soft: #F7E7C4;
   --fi-ink: #241238;
   min-height: 100vh;
@@ -114,6 +116,13 @@
   letter-spacing: 1.2px;
   padding: 8px 14px;
   border-radius: 8px 8px 0 0;
+}
+
+/* This sheet is always white paper; index.css gives every <section> the
+   page background, which is near-black in dark mode. */
+section.fi-block,
+section.fi-two-col {
+  background: transparent;
 }
 
 .fi-table {

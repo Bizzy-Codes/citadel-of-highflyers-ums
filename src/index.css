@@ -1,17 +1,27 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
 
 :root {
+  color-scheme: light;
   --primary: #6B21A8;
   --primary-hover: #7E22CE;
+  /* Fill behind white text. Dark mode's --primary is a light purple meant
+     for text and icons, which white doesn't stand out against. */
+  --primary-solid: #6B21A8;
   --secondary: #D8B4FE;
   --accent: #E9D5FF;
   --bg-light: #FDFBFF;
   --bg-surface: #FFFFFF;
   --text-main: #1E1B4B;
-  --text-muted: #6B7280;
-  --success: #10B981; 
-  --error: #EF4444;
-  --warning: #F59E0B;
+  --text-muted: #5B6472;
+  /* Dark enough to read as text on white and on their own pale tints. */
+  --success: #047857;
+  --error: #DC2626;
+  --warning: #B45309;
+  --info: #1D4ED8;
+  /* The same four as a fill behind white text, in either mode. */
+  --success-solid: #047857;
+  --error-solid: #DC2626;
+  --warning-solid: #B45309;
   
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
@@ -29,10 +39,16 @@
 }
 
 [data-theme='dark'] {
+  color-scheme: dark;
   --primary: #A855F7;
   --primary-hover: #C084FC;
+  --primary-solid: #9333EA;
   --secondary: #6B21A8;
-  --accent: #4C1D95;
+  --success: #34D399;
+  --error: #F87171;
+  --warning: #FBBF24;
+  --info: #60A5FA;
+  --accent: #1D0D30; /* dark enough for --primary text on top */
   --bg-light: #08070A; /* Deeper for zero ash look */
   --bg-surface: #100E14;
   --text-main: #FDFCFE;
@@ -112,6 +128,9 @@ a {
 }
 
 button {
+  /* Browsers give buttons their own black text; without this any button
+     that doesn't set a colour is unreadable in dark mode. */
+  color: inherit;
   cursor: pointer;
   border: none;
   background: none;
@@ -194,7 +213,7 @@ select option {
 }
 
 .btn-primary {
-  background: var(--primary) !important;
+  background: var(--primary-solid) !important;
   color: #FFFFFF !important;
   box-shadow: 0 4px 14px 0 rgba(107, 33, 168, 0.3) !important;
 }
@@ -263,7 +282,7 @@ section, footer, .blend-bg {
 
 [data-theme='dark'] .photo-placeholder {
   background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(107, 33, 168, 0.3));
-  color: var(--secondary);
+  color: #D8B4FE;
 }
 
 /* Utility Animations */

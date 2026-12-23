@@ -51,7 +51,9 @@
   box-sizing: border-box;
 }
 
-.cx-root a {
+/* :where() keeps this weaker than any class, so a link styled as a button
+   or card keeps its own text colour. */
+:where(.cx-root) a {
   color: inherit;
   text-decoration: none;
 }
@@ -268,7 +270,7 @@
   box-shadow: 0 5px 0 var(--cx-ink);
 }
 .cx-sticker-ring { position: absolute; inset: 0; animation: cx-spin 14s linear infinite; }
-.cx-sticker-ring text { fill: #fff; font-size: 11px; font-weight: 800; letter-spacing: 1.6px; font-family: var(--cx-display); text-transform: uppercase; }
+.cx-sticker-ring text { fill: #2D0A3F; font-size: 11px; font-weight: 800; letter-spacing: 1.6px; font-family: var(--cx-display); text-transform: uppercase; }
 @keyframes cx-spin { to { transform: rotate(360deg); } }
 
 .cx-float-card {
@@ -383,7 +385,7 @@
 .cx-stage:hover { rotate: 0deg; translate: 0 -8px; }
 .cx-stage h3 { font-family: var(--cx-display); font-size: 2.1rem; line-height: 1; margin: 14px 0 10px; }
 .cx-stage p { font-size: 1.05rem; line-height: 1.5; margin: 0; font-weight: 500; }
-.cx-stage-tag { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #fff; border: 2.5px solid #1e1b4b; font-weight: 800; font-size: 0.82rem; }
+.cx-stage-tag { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #fff; border: 2.5px solid #1e1b4b; color: #1e1b4b; font-weight: 800; font-size: 0.82rem; }
 .cx-stage-icon { display: grid; place-items: center; width: 76px; height: 76px; margin-top: 16px; border-radius: 22px; background: #fff; border: 3px solid #1e1b4b; }
 .cx-stage-num { position: absolute; right: 18px; bottom: 6px; font-family: var(--cx-display); font-size: 6rem; font-weight: 800; line-height: 1; opacity: 0.16; }
 .cx-stage.cx-tone-coral { background: var(--cx-coral); }

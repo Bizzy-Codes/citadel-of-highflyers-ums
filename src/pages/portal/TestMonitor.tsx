@@ -246,7 +246,7 @@ This fills the EXAM column for ${test.subject}. CA1 and CA2 already entered are 
                         <Radio size={10} /> {state ? WALL_LABEL[state] : (snap ? 'still frames' : 'waiting')}
                       </span>
                       {a.violationCount > 0 && (
-                        <span style={{ position: 'absolute', top: '6px', right: '6px', background: 'var(--warning)', color: '#fff', borderRadius: '999px', fontSize: '10px', fontWeight: 800, padding: '2px 7px' }}>
+                        <span style={{ position: 'absolute', top: '6px', right: '6px', background: 'var(--warning-solid)', color: '#fff', borderRadius: '999px', fontSize: '10px', fontWeight: 800, padding: '2px 7px' }}>
                           {a.violationCount}/3
                         </span>
                       )}

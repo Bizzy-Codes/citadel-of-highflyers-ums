@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import PortalLayout from '../../components/layout/PortalLayout';
 import ReportCard from '../../components/portal/ReportCard';
+import ReportCardActions from '../../components/portal/ReportCardActions';
 import SignatureCapture from '../../components/portal/SignatureCapture';
-import { useAuth, type Result, type ReportCardData, type SubjectStats, type User } from '../../context/AuthContext';
+import { useAuth, type Result, type ReportCardData, type SubjectStats, type User, type RegisteredSignatures } from '../../context/AuthContext';
 import { RATING_OPTIONS, gradeFromScore } from '../../lib/grading';
 import { getSuggestedComments, addCommentToHistory } from '../../lib/commentHistory';
-import { Download, Pencil, Users, X, Save, ClipboardList, Calculator, Send } from 'lucide-react';
-import DateWheelInput from '../../components/common/DateWheelInput';
+import { Pencil, Users, X, Save, ClipboardList, Calculator, Send } from 'lucide-react';
 
 const PSYCHOMOTOR_FIELDS = [
   ['commOralRating', 'Communication (Oral)'],
@@ -44,7 +44,7 @@ const rowHasMarks = (r: ScoreRow) => n(r.ca1) > 0 || n(r.ca2) > 0 || n(r.exam) >
 const TeacherResults = () => {
   const {
     currentUser, students, academicCalendar, subjectsByClass,
-    getReportCard, upsertReportCard, getSubjectStats, saveSubjectResults, publishResults, teachingClasses,
+    getReportCard, upsertReportCard, getSubjectStats, saveSubjectResults, publishResults, teachingClasses, getRegisteredSignatures,
   } = useAuth();
 
   const className = currentUser?.assignedClass ?? '';
@@ -195,7 +195,11 @@ const TeacherResults = () => {
 
   const [commentSuggestions, setCommentSuggestions] = useState<{ headmaster: string[]; classTeacher: string[] }>({ headmaster: [], classTeacher: [] });
 
+  const [registered, setRegistered] = useState<RegisteredSignatures>({});
+
   const openEdit = () => {
+    setRegistered({});
+    if (selectedStudent) getRegisteredSignatures(selectedStudent.id).then(setRegistered);
     setEditDraft(reportCard ?? {});
     setCommentSuggestions({ headmaster: getSuggestedComments('headmaster'), classTeacher: getSuggestedComments('classTeacher') });
     setIsEditing(true);
@@ -240,7 +244,7 @@ const TeacherResults = () => {
             {selectedStudent && (
               <div style={{ display: 'flex', gap: '10px', marginLeft: 'auto' }}>
                 {!isSubTeacher && <button className="btn btn-outline" onClick={openEdit}><Pencil size={16} /> Edit Ratings & Comments</button>}
-                <button className="btn btn-primary" onClick={() => window.print()}><Download size={16} /> Download</button>
+                <ReportCardActions showPrint={false} />
               </div>
             )}
           </div>
@@ -347,6 +351,7 @@ const TeacherResults = () => {
               totalInClass={Object.values(subjectStats)[0]?.totalInClass ?? classStudents.length}
               classSubjects={sheetSubjects}
             />
+            <div style={{ marginTop: '20px' }}><ReportCardActions /></div>
           </div>
         )}
       </div>
@@ -359,16 +364,9 @@ const TeacherResults = () => {
             </h3>
             <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginBottom: '20px' }}>{term} &middot; {session || 'session not set'}</p>
             <form onSubmit={handleSaveEdit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div className="input-group">
-                  <label>This Term Ends</label>
-                  <DateWheelInput value={editDraft.termEnds} onChange={(v) => setEditDraft({ ...editDraft, termEnds: v })} title="This term ends" />
-                </div>
-                <div className="input-group">
-                  <label>Next Term Begins</label>
-                  <DateWheelInput value={editDraft.nextTermBegins} onChange={(v) => setEditDraft({ ...editDraft, nextTermBegins: v })} title="Next term begins" />
-                </div>
-              </div>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                The "This Term Ends" and "Next Term Begins" dates are set by the admin on the Academic Calendar page, for the whole school.
+              </p>
 
               <div className="input-group">
                 <label>Overall Remark</label>
@@ -430,12 +428,14 @@ const TeacherResults = () => {
                 <SignatureCapture
                   label="Head Master's Signature"
                   role="headmaster"
+                  registered={registered.headmaster}
                   value={editDraft.headmasterSignature}
                   onChange={(v) => setEditDraft({ ...editDraft, headmasterSignature: v })}
                 />
                 <SignatureCapture
                   label="Class Teacher's Signature"
                   role="classTeacher"
+                  registered={registered.classTeacher}
                   value={editDraft.classTeacherSignature}
                   onChange={(v) => setEditDraft({ ...editDraft, classTeacherSignature: v })}
                 />

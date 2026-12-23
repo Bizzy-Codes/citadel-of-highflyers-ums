@@ -51,7 +51,7 @@ const Timetable = () => {
         
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'var(--primary-solid)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                  <Calendar size={20} />
               </div>
               <div>

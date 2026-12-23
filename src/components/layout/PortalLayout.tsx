@@ -22,10 +22,13 @@ import {
   Sparkles,
   Star,
   Rocket,
-  Clapperboard
+  Clapperboard,
+  Moon,
+  Sun
 } from 'lucide-react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import LoginPopups from '../portal/LoginPopups';
 import { useTableLabels } from '../../hooks/useTableLabels';
 import { messageNav } from '../../lib/messageNav';
@@ -38,6 +41,8 @@ interface PortalLayoutProps {
 
 const PortalLayout = ({ children, title }: PortalLayoutProps) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const { theme, toggleTheme } = useTheme();
+  const themeLabel = theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const location = useLocation();
   useTableLabels();
@@ -130,7 +135,7 @@ const PortalLayout = ({ children, title }: PortalLayoutProps) => {
               <span className="nav-icon">{item.icon}</span>
               <span className="nav-label">{item.label}</span>
               {item.label === 'Messages' && unreadMessageCount > 0 && (
-                <span style={{ marginLeft: 'auto', minWidth: '20px', height: '20px', padding: '0 6px', borderRadius: '10px', background: 'var(--error)', color: '#fff', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{unreadMessageCount}</span>
+                <span style={{ marginLeft: 'auto', minWidth: '20px', height: '20px', padding: '0 6px', borderRadius: '10px', background: 'var(--error-solid)', color: '#fff', fontSize: '11px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{unreadMessageCount}</span>
               )}
             </Link>
           ))}
@@ -161,10 +166,13 @@ const PortalLayout = ({ children, title }: PortalLayoutProps) => {
             </div>
             
             <div className="header-actions">
+              <button className="icon-btn" onClick={toggleTheme} title={themeLabel} aria-label={themeLabel}>
+                {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
+              </button>
               <button className="icon-btn" onClick={() => navigate('/portal/messages', { state: messageNav(unreadTarget) })} title={unreadMessageCount > 0 ? `${unreadMessageCount} new message${unreadMessageCount === 1 ? '' : 's'}` : 'Messages'} style={{ position: 'relative' }}>
                 <MessageSquare size={20} />
                 {unreadMessageCount > 0 && (
-                  <span style={{ position: 'absolute', top: '-4px', right: '-4px', minWidth: '18px', height: '18px', padding: '0 4px', borderRadius: '9px', background: 'var(--error)', color: '#fff', fontSize: '10px', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{unreadMessageCount}</span>
+                  <span style={{ position: 'absolute', top: '-4px', right: '-4px', minWidth: '18px', height: '18px', padding: '0 4px', borderRadius: '9px', background: 'var(--error-solid)', color: '#fff', fontSize: '10px', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{unreadMessageCount}</span>
                 )}
               </button>
               <button className="icon-btn" onClick={() => navigate('/portal/messages', { state: { view: 'notifications' } })} title="Notifications">

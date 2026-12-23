@@ -12,6 +12,74 @@ const inputStyle: React.CSSProperties = {
   border: '1px solid var(--glass-border)', background: 'var(--bg-light)', color: 'var(--text-main)',
 };
 
+type TermName = '1st Term' | '2nd Term' | '3rd Term';
+
+// The two dates printed at the top of every report card. Kept per term,
+// so setting next term's dates never alters a report card already out.
+const ReportCardDates = ({ currentTerm, currentSession }: { currentTerm: TermName; currentSession: string }) => {
+  const { termDates, saveTermDates } = useAuth();
+  const [term, setTerm] = useState<TermName>(currentTerm);
+  const [session, setSession] = useState(currentSession);
+  const [edits, setEdits] = useState<{ termEnds?: string; nextTermBegins?: string }>({});
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const stored = termDates.find((d) => d.term === term && d.session === session.trim());
+  const termEnds = edits.termEnds ?? stored?.termEnds ?? '';
+  const nextTermBegins = edits.nextTermBegins ?? stored?.nextTermBegins ?? '';
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMessage(null);
+    if (!/^\d{4}\/\d{4}$/.test(session.trim())) { setMessage({ ok: false, text: 'Enter the session like 2026/2027.' }); return; }
+    if (!termEnds && !nextTermBegins) { setMessage({ ok: false, text: 'Choose at least one date first.' }); return; }
+    if (termEnds && nextTermBegins && nextTermBegins <= termEnds) { setMessage({ ok: false, text: 'Next term must begin after this term ends.' }); return; }
+    setSaving(true);
+    const { error } = await saveTermDates({ term, session: session.trim(), termEnds, nextTermBegins });
+    setSaving(false);
+    if (error) { setMessage({ ok: false, text: 'Failed to save: ' + error }); return; }
+    setEdits({});
+    setMessage({ ok: true, text: `Saved. Every ${term}, ${session.trim()} report card now shows these dates.` });
+  };
+
+  return (
+    <div className="card glass" style={{ padding: '30px', borderRadius: '24px' }}>
+      <h3 style={{ fontSize: '18px', fontWeight: '700', marginBottom: '4px' }}>Report Card Dates</h3>
+      <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginBottom: '24px' }}>
+        Sets "This Term Ends" and "Next Term Begins" at the top of every pupil's report card.
+      </p>
+      <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '16px' }}>
+          <div className="input-group">
+            <label htmlFor="rc-dates-term">Term</label>
+            <select id="rc-dates-term" value={term} onChange={(e) => { setTerm(e.target.value as TermName); setEdits({}); setMessage(null); }} style={inputStyle}>
+              <option>1st Term</option>
+              <option>2nd Term</option>
+              <option>3rd Term</option>
+            </select>
+          </div>
+          <div className="input-group">
+            <label htmlFor="rc-dates-session">Session</label>
+            <input id="rc-dates-session" type="text" value={session} onChange={(e) => { setSession(e.target.value); setMessage(null); }} placeholder="e.g. 2026/2027" style={inputStyle} />
+          </div>
+          <div className="input-group">
+            <label>This Term Ends</label>
+            <DateWheelInput value={termEnds} onChange={(v) => { setEdits((d) => ({ ...d, termEnds: v })); setMessage(null); }} title="This term ends" />
+          </div>
+          <div className="input-group">
+            <label>Next Term Begins</label>
+            <DateWheelInput value={nextTermBegins} onChange={(v) => { setEdits((d) => ({ ...d, nextTermBegins: v })); setMessage(null); }} title="Next term begins" />
+          </div>
+        </div>
+        <button type="submit" className="btn btn-primary lg" disabled={saving}>
+          {saving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />} {saving ? 'Saving...' : 'Save Report Card Dates'}
+        </button>
+        {message && <p role="status" style={{ color: message.ok ? 'var(--success)' : 'var(--error)', fontSize: '13px', fontWeight: 600 }}>{message.text}</p>}
+      </form>
+    </div>
+  );
+};
+
 const AdminCalendar = () => {
   const {
     academicCalendar, updateAcademicCalendar, uploadAcademicCalendarDocument,
@@ -236,6 +304,14 @@ const AdminCalendar = () => {
             {saved && <p style={{ color: 'var(--success)', fontSize: '13px', fontWeight: '600' }}>Saved.</p>}
           </form>
         </div>
+
+        {academicCalendar && (
+          <ReportCardDates
+            key={`${academicCalendar.currentTerm}|${academicCalendar.currentSession}`}
+            currentTerm={academicCalendar.currentTerm}
+            currentSession={academicCalendar.currentSession}
+          />
+        )}
 
         <div className="card glass" style={{ padding: '30px', borderRadius: '24px' }}>
           <h3 style={{ fontSize: '18px', fontWeight: '700', marginBottom: '4px' }}>Calendar Document</h3>

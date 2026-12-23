@@ -6,7 +6,7 @@
   position: fixed; right: 18px; bottom: 18px; z-index: 9000;
   display: inline-flex; align-items: center; gap: 8px;
   padding: 12px 18px; border: 0; border-radius: 999px;
-  background: var(--primary); color: #fff;
+  background: var(--primary-solid); color: #fff;
   font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
   box-shadow: 0 8px 24px rgb(107 33 168 / 0.35);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -27,7 +27,7 @@
 .cai-head {
   display: flex; align-items: center; gap: 10px;
   padding: 12px 12px 12px 14px; border-bottom: 1px solid var(--glass-border);
-  background: var(--primary); color: #fff;
+  background: var(--primary-solid); color: #fff;
 }
 .cai-avatar {
   width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
@@ -54,7 +54,7 @@
   font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .cai-bubble.bot { align-self: flex-start; background: var(--bg-light); border: 1px solid var(--glass-border); border-bottom-left-radius: 6px; }
-.cai-bubble.user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 6px; }
+.cai-bubble.user { align-self: flex-end; background: var(--primary-solid); color: #fff; border-bottom-right-radius: 6px; }
 .cai-bubble.error { border-color: var(--error); }
 .cai-typing { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); }
 
@@ -63,7 +63,7 @@
   padding: 8px 12px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer;
   border: 1px solid var(--primary); background: transparent; color: var(--primary);
 }
-.cai-chips button:hover { background: var(--primary); color: #fff; }
+.cai-chips button:hover { background: var(--primary-solid); color: #fff; }
 
 .cai-input {
   display: flex; align-items: center; gap: 8px;
@@ -79,8 +79,8 @@
   width: 42px; height: 42px; border-radius: 50%; border: 0; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center; cursor: pointer;
 }
-.cai-mic { background: var(--primary); color: #fff; }
-.cai-mic.on { background: var(--error); animation: cai-pulse 1s ease-in-out infinite; }
+.cai-mic { background: var(--primary-solid); color: #fff; }
+.cai-mic.on { background: var(--error-solid); animation: cai-pulse 1s ease-in-out infinite; }
 .cai-mic:disabled { opacity: 0.5; cursor: default; }
 .cai-mic.busy { background: var(--accent); color: var(--primary); }
 .cai-send { background: transparent; color: var(--primary); }
@@ -94,7 +94,7 @@
 }
 .cai-voice-text small { font-size: 12px; font-weight: 400; color: var(--text-muted); }
 .cai-level { display: flex; align-items: center; gap: 3px; height: 30px; }
-.cai-level i { display: block; width: 4px; border-radius: 2px; background: var(--error); transition: height 0.1s linear; }
+.cai-level i { display: block; width: 4px; border-radius: 2px; background: var(--error-solid); transition: height 0.1s linear; }
 .cai-cancel { color: var(--text-muted); }
 .cai-cancel:hover { background: var(--bg-light); }
 .cai-send:disabled { color: var(--text-muted); cursor: default; }
@@ -104,7 +104,7 @@
   position: fixed; right: 18px; bottom: 18px; z-index: 9001;
   display: inline-flex; align-items: center; gap: 10px;
   padding: 10px 10px 10px 16px; border-radius: 999px;
-  background: var(--primary); color: #fff; font-size: 13px; font-weight: 600;
+  background: var(--primary-solid); color: #fff; font-size: 13px; font-weight: 600;
   box-shadow: 0 8px 24px rgb(107 33 168 / 0.35);
 }
 .cai-guiding button {
@@ -175,7 +175,7 @@
   padding: 12px 18px;
   border: none;
   border-radius: 999px;
-  background: var(--primary);
+  background: var(--primary-solid);
   color: #fff;
   font-weight: 800;
   font-size: 14px;
@@ -186,7 +186,7 @@
 @media print { .cai-return { display: none; } }
 
 /* Live talk */
-.cai-livebtn { background: var(--primary); color: #fff; }
+.cai-livebtn { background: var(--primary-solid); color: #fff; }
 .cai-orb {
   width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
   background: radial-gradient(circle at 35% 35%, #c4b5fd, var(--primary));

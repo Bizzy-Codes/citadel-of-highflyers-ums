@@ -234,10 +234,10 @@ const TestTaking = () => {
       )}
 
       {submitError && (
-        <div className="test-warning-banner" style={{ background: 'var(--error, #dc2626)' }}>
+        <div className="test-warning-banner" style={{ background: 'var(--error-solid)' }}>
           <AlertTriangle size={18} />
           <span style={{ flex: 1 }}>Couldn't submit your test: {submitError}</span>
-          <button className="btn sm" style={{ background: '#fff', color: 'var(--error, #dc2626)' }} onClick={handleSubmit} disabled={submitting}>
+          <button className="btn sm" style={{ background: '#fff', color: 'var(--error-solid)' }} onClick={handleSubmit} disabled={submitting}>
             Try again
           </button>
           <button className="btn sm btn-outline" style={{ borderColor: '#fff', color: '#fff' }} onClick={() => navigate(backPath)}>

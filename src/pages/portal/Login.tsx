@@ -200,12 +200,12 @@ const Login = () => {
                   <button
                     type="button"
                     onClick={() => setRegRole('student')}
-                    style={{ flex: 1, padding: '8px', borderRadius: '8px', border: '1px solid var(--glass-border)', background: regRole === 'student' ? 'var(--primary)' : 'transparent', color: regRole === 'student' ? 'white' : 'inherit' }}
+                    style={{ flex: 1, padding: '8px', borderRadius: '8px', border: '1px solid var(--glass-border)', background: regRole === 'student' ? 'var(--primary-solid)' : 'transparent', color: regRole === 'student' ? 'white' : 'inherit' }}
                   >Pupil</button>
                   <button
                     type="button"
                     onClick={() => setRegRole('teacher')}
-                    style={{ flex: 1, padding: '8px', borderRadius: '8px', border: '1px solid var(--glass-border)', background: regRole === 'teacher' ? 'var(--primary)' : 'transparent', color: regRole === 'teacher' ? 'white' : 'inherit' }}
+                    style={{ flex: 1, padding: '8px', borderRadius: '8px', border: '1px solid var(--glass-border)', background: regRole === 'teacher' ? 'var(--primary-solid)' : 'transparent', color: regRole === 'teacher' ? 'white' : 'inherit' }}
                   >Staff</button>
                 </div>
                 {regRole === 'teacher' && (

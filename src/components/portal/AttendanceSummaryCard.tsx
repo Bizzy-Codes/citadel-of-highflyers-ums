@@ -86,15 +86,15 @@ const AttendanceSummaryCard = ({ summary, hasCalendar, compact }: AttendanceSumm
             <span style={{ color: 'var(--text-muted)', fontSize: '13px' }}> / {summary.totalSchoolDays} school days present</span>
           </div>
           <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', fontSize: '12px' }}>
-            <span style={{ color: STATUS_META.absent.color, fontWeight: 700 }}>{summary.absent} absent</span>
-            <span style={{ color: STATUS_META.holiday.color, fontWeight: 700 }}>{summary.holiday} holiday</span>
+            <span style={{ color: STATUS_META.absent.text, fontWeight: 700 }}>{summary.absent} absent</span>
+            <span style={{ color: STATUS_META.holiday.text, fontWeight: 700 }}>{summary.holiday} holiday</span>
           </div>
         </div>
       </div>
       {!compact && (
         <div>
-          <DateChips label="Absent" dates={summary.absentDates} color={STATUS_META.absent.color} />
-          <DateChips label="Holiday" dates={summary.holidayDates} color={STATUS_META.holiday.color} />
+          <DateChips label="Absent" dates={summary.absentDates} color={STATUS_META.absent.text} />
+          <DateChips label="Holiday" dates={summary.holidayDates} color={STATUS_META.holiday.text} />
           {summary.absentDates.length === 0 && summary.holidayDates.length === 0 && (
             <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>No absences recorded yet.</p>
           )}

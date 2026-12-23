@@ -18,7 +18,7 @@
 .shape-1 {
   width: 500px;
   height: 500px;
-  background: var(--primary);
+  background: var(--primary-solid);
   top: -100px;
   left: -100px;
 }

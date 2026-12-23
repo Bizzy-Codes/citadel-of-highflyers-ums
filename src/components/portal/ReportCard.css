@@ -58,7 +58,13 @@
   z-index: 1;
 }
 
+/* The card is scaled as one sheet, so its tables must never pick up the
+   portal's "scroll sideways on small screens" table rules -- those also
+   match A4 paper, which is narrower than a tablet. */
 .report-card table {
+  display: table !important;
+  overflow: visible !important;
+  white-space: normal !important;
   width: 100%;
   border-collapse: collapse;
 }
@@ -173,6 +179,12 @@
 
 .report-card-subjects {
   margin-bottom: 12px;
+}
+
+.report-card-subjects td:first-child:not([colspan]),
+.report-card-subjects th:first-child {
+  text-align: left;
+  padding-left: 10px;
 }
 
 .report-card-subjects th {
@@ -327,10 +339,44 @@
 
 .report-card-footer .signature-image {
   display: block;
-  max-height: 36px;
+  height: 64px;
   width: auto;
   max-width: 100%;
   object-fit: contain;
+  object-position: left center;
+}
+
+/* Off-screen copy that lib/reportCardPdf.ts turns into a PDF. */
+.report-card-export-host {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 820px;
+}
+
+/* Copy that lib/reportCardPdf.ts prints. Never seen on screen. */
+.report-card-print-host {
+  display: none;
+}
+
+/* The Print button puts a copy of the card directly on <body>, so the
+   rest of the app can simply be switched off. */
+@media print {
+  body.printing-report-card > *:not(.report-card-print-host) {
+    display: none !important;
+  }
+  body.printing-report-card > .report-card-print-host {
+    display: block;
+  }
+
+  /* The pupil record prints the same way (its own rules are in
+     StudentRecordSheet.css). */
+  body.printing-record > *:not(.report-card-print-host) {
+    display: none !important;
+  }
+  body.printing-record > .report-card-print-host {
+    display: block;
+  }
 }
 
 @media print {

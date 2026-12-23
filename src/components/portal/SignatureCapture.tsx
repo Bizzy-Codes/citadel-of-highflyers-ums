@@ -10,6 +10,9 @@ interface SignatureCaptureProps {
   value?: string;
   onChange: (value: string) => void;
   role: 'classTeacher' | 'headmaster';
+  // The signature registered on a Profile page, if there is one. It goes
+  // on the report card by itself, so there is nothing to scan.
+  registered?: string;
 }
 
 // Lets a teacher or admin sign a report card with their real signature
@@ -18,7 +21,7 @@ interface SignatureCaptureProps {
 // lib/signatureScan.ts). The result is remembered on this device, so
 // the next pupil's report card offers it back with one tap instead of
 // asking them to sign another sheet of paper.
-const SignatureCapture = ({ label, value, onChange, role }: SignatureCaptureProps) => {
+const SignatureCapture = ({ label, value, onChange, role, registered }: SignatureCaptureProps) => {
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,13 +39,30 @@ const SignatureCapture = ({ label, value, onChange, role }: SignatureCaptureProp
     saveSignatureForReuse(role, result.dataUrl);
   };
 
+  if (registered) {
+    return (
+      <div className="input-group">
+        <label>{label}</label>
+        <div style={{ padding: '10px', borderRadius: '10px', border: '1px solid var(--glass-border)', background: '#fff' }}>
+          <img src={registered} alt={label} style={{ display: 'block', height: '52px', maxWidth: '100%', objectFit: 'contain' }} />
+        </div>
+        <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '6px 0 0' }}>Registered signature, added automatically.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="input-group">
       <label>{label}</label>
+      <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 6px' }}>
+        {role === 'classTeacher'
+          ? 'Tip: register your signature once on your Profile page and it will appear here by itself.'
+          : 'Tip: the admin can register this once on their Profile page and it will appear here by itself.'}
+      </p>
 
       {hasImage ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px', borderRadius: '10px', border: '1px solid var(--glass-border)', background: 'var(--bg-light)' }}>
-          <img src={value} alt={`${label} preview`} style={{ maxHeight: '44px', maxWidth: '160px', objectFit: 'contain' }} />
+          <img src={value} alt={`${label} preview`} style={{ maxHeight: '52px', maxWidth: '160px', objectFit: 'contain', background: '#fff', borderRadius: '6px', padding: '4px' }} />
           <div style={{ display: 'flex', gap: '8px', marginLeft: 'auto' }}>
             <button type="button" className="btn btn-outline sm" onClick={() => fileRef.current?.click()} disabled={busy}>
               <RotateCcw size={14} /> Rescan
@@ -68,14 +88,14 @@ const SignatureCapture = ({ label, value, onChange, role }: SignatureCaptureProp
               style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 10px', borderRadius: '10px', border: '1px dashed var(--glass-border)', background: 'var(--bg-light)', cursor: 'pointer' }}
             >
               <History size={14} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-              <img src={savedSignature} alt="Previously scanned signature" style={{ maxHeight: '28px', maxWidth: '140px', objectFit: 'contain' }} />
+              <img src={savedSignature} alt="Previously scanned signature" style={{ maxHeight: '32px', maxWidth: '140px', objectFit: 'contain', background: '#fff', borderRadius: '6px', padding: '3px' }} />
               <span style={{ fontSize: '12px', color: 'var(--text-muted)', marginLeft: 'auto' }}>Use this</span>
             </button>
           )}
         </div>
       )}
 
-      {error && <p style={{ fontSize: '12px', color: 'var(--danger)', margin: '6px 0 0' }}>{error}</p>}
+      {error && <p style={{ fontSize: '12px', color: 'var(--error)', margin: '6px 0 0' }}>{error}</p>}
 
       <input
         ref={fileRef}

@@ -53,7 +53,7 @@
 }
 
 .question-type-objective { background: rgba(107, 33, 168, 0.12); color: var(--primary); }
-.question-type-essay { background: rgba(168, 85, 247, 0.12); color: var(--secondary); }
+.question-type-essay { background: rgba(168, 85, 247, 0.12); color: var(--primary); }
 
 .answer-key-box {
   padding: 14px 16px;
@@ -87,7 +87,7 @@
 }
 
 .answer-key-choice-on {
-  background: var(--success);
+  background: var(--success-solid);
   border-color: var(--success);
   color: #fff;
 }
@@ -169,7 +169,7 @@
 }
 
 .live-badge-on {
-  background: var(--success);
+  background: var(--success-solid);
 }
 
 .live-badge-on svg {
@@ -220,7 +220,7 @@
   top: 20px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--warning);
+  background: var(--warning-solid);
   color: #fff;
   padding: 12px 20px;
   border-radius: 12px;
@@ -277,7 +277,7 @@
 }
 
 .test-nav-pill-answered {
-  background: var(--primary);
+  background: var(--primary-solid);
   color: #fff;
   border-color: var(--primary);
 }
@@ -297,7 +297,7 @@
 
 .test-progress-fill {
   height: 100%;
-  background: var(--primary);
+  background: var(--primary-solid);
   border-radius: 999px;
   transition: width 0.3s ease;
 }
@@ -367,7 +367,7 @@
 }
 
 .test-option-label:has(input:checked) .test-option-key {
-  background: var(--primary);
+  background: var(--primary-solid);
   border-color: var(--primary);
   color: #fff;
 }

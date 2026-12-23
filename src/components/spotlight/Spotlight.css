@@ -17,7 +17,7 @@
 .sp-hero {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 22px 24px; border-radius: 24px; color: #fff;
-  background: linear-gradient(135deg, var(--primary), var(--secondary) 60%, #f59e0b 130%);
+  background: linear-gradient(135deg, var(--primary-solid), #6b21a8 60%, #b45309 130%);
   box-shadow: 0 14px 30px rgba(107, 33, 168, 0.25);
 }
 .sp-hero h1 { font-size: 26px; margin: 0 0 4px; color: #fff; }
@@ -43,7 +43,7 @@
   padding: 10px 16px; border-radius: 999px; border: 1px solid var(--glass-border);
   background: var(--bg-surface); color: var(--text-muted); font-weight: 600; font-size: 14px; cursor: pointer;
 }
-.sp-tabs button.on { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 6px 14px rgba(107, 33, 168, 0.28); }
+.sp-tabs button.on { background: var(--primary-solid); border-color: var(--primary); color: #fff; box-shadow: 0 6px 14px rgba(107, 33, 168, 0.28); }
 .sp-tabs .sp-refresh { margin-left: auto; padding: 10px 12px; }
 
 /* ---- the round ----------------------------------------------------------- */
@@ -55,12 +55,12 @@
 .sp-round-who { min-width: 0; }
 .sp-round-who h2 { margin: 4px 0; font-size: 22px; }
 .sp-round-who p { margin: 0; font-size: 13px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
-.sp-chip { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: rgba(245, 158, 11, 0.16); color: #b45309; }
+.sp-chip { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: rgba(245, 158, 11, 0.16); color: var(--warning); }
 .sp-chip.light { background: rgba(255, 255, 255, 0.22); color: #fff; }
 
 .sp-avatar {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;
-  border-radius: 50%; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border-radius: 50%; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--primary-solid), #6b21a8);
 }
 .sp-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -101,7 +101,7 @@
 .sp-star-btn.on svg { fill: #f59e0b; }
 .sp-star-btn:hover:not(:disabled) { transform: scale(1.18); }
 .sp-star-btn:disabled { cursor: wait; opacity: 0.6; }
-.sp-star-word { font-weight: 800; font-size: 14px; color: #b45309; min-height: 20px; }
+.sp-star-word { font-weight: 800; font-size: 14px; color: var(--warning); min-height: 20px; }
 
 .sp-progress-card { padding: 14px 16px; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--glass-border); display: flex; flex-direction: column; gap: 8px; }
 .sp-progress-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; font-weight: 600; }
@@ -127,10 +127,10 @@
 .sp-board-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .sp-board-main strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sp-badges { display: flex; flex-wrap: wrap; gap: 4px; }
-.sp-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(245, 158, 11, 0.14); color: #b45309; white-space: nowrap; }
+.sp-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(245, 158, 11, 0.14); color: var(--warning); white-space: nowrap; }
 .sp-board-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
 .sp-streak { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; color: var(--text-muted); }
-.sp-streak.on { color: #ea580c; }
+.sp-streak.on { color: var(--warning); }
 .sp-board-avg { font-size: 12px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px; }
 
 /* ---- task bank ------------------------------------------------------------ */
@@ -155,12 +155,12 @@
 .sp-memory-pick { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .sp-seg { display: inline-flex; border: 1px solid var(--glass-border); border-radius: 999px; overflow: hidden; background: var(--bg-surface); }
 .sp-seg button { padding: 9px 14px; border: 0; background: none; font-weight: 600; font-size: 13px; color: var(--text-muted); cursor: pointer; }
-.sp-seg button.on { background: var(--primary); color: #fff; }
+.sp-seg button.on { background: var(--primary-solid); color: #fff; }
 .sp-month h3 { margin: 0 0 10px; font-size: 16px; color: var(--primary); }
 .sp-collage { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 10px; }
 .sp-tile {
   position: relative; border: 0; padding: 0; cursor: pointer; overflow: hidden; border-radius: 18px; aspect-ratio: 1 / 1;
-  background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; text-align: left;
+  background: linear-gradient(135deg, var(--primary-solid), #6b21a8); color: #fff; text-align: left;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .sp-tile:nth-child(3n + 1) { aspect-ratio: 4 / 5; }
@@ -213,9 +213,9 @@
 /* ---- chat banner ---------------------------------------------------------- */
 .sp-banner {
   width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 0; cursor: pointer; text-align: left;
-  color: #fff; background: linear-gradient(120deg, var(--primary), var(--secondary)); border-radius: 0;
+  color: #fff; background: linear-gradient(120deg, var(--primary-solid), #6b21a8); border-radius: 0;
 }
-.sp-banner.urgent { background: linear-gradient(120deg, #ea580c, #f59e0b); animation: sp-pulse 2.4s ease-in-out infinite; }
+.sp-banner.urgent { background: linear-gradient(120deg, #c2410c, #b45309); animation: sp-pulse 2.4s ease-in-out infinite; }
 @keyframes sp-pulse { 50% { filter: brightness(1.12); } }
 .sp-banner-icon { width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, 0.22); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .sp-banner-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }

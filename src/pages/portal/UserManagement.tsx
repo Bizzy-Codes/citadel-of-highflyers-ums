@@ -265,7 +265,7 @@ const UserManagement = () => {
                      </div>
                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                         {(subjectsByClass[cls] || []).map((sub, j) => (
-                          <span key={j} style={{ fontSize: '11px', background: 'var(--primary)', color: 'white', padding: '4px 10px', borderRadius: '50px' }}>
+                          <span key={j} style={{ fontSize: '11px', background: 'var(--primary-solid)', color: 'white', padding: '4px 10px', borderRadius: '50px' }}>
                             {sub}
                           </span>
                         ))}

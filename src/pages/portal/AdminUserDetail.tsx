@@ -6,7 +6,9 @@ import AttendanceSummaryCard from '../../components/portal/AttendanceSummaryCard
 import { summarizeAttendance } from '../../lib/attendance';
 import { ArrowLeft, Save, KeyRound, Trash2, UserCheck, Receipt, Loader2, Wand2, Eye, EyeOff, Printer, AlertTriangle, DownloadCloud, MessageCircle, Camera } from 'lucide-react';
 import { compressImageToTarget } from '../../lib/imageCompression';
+import StudentTermResults from '../../components/portal/StudentTermResults';
 import StudentRecordSheet from '../../components/portal/StudentRecordSheet';
+import { printStudentRecord } from '../../lib/reportCardPdf';
 import ContactParentDialog from '../../components/portal/ContactParentDialog';
 import { buildLoginDetailsMessage } from '../../lib/outreach';
 import { CLASSES } from '../../lib/accounts';
@@ -216,21 +218,6 @@ const AdminUserDetail = () => {
     alert(`Imported ${filled} detail${filled === 1 ? '' : 's'} from ${user.name}'s admission application.`);
   };
 
-  // Printing scopes itself with a body class so the print rules in
-  // StudentRecordSheet.css only take over while this is running -- the
-  // report card's own print rules live in the same document.
-  const handlePrintRecord = () => {
-    document.body.classList.add('printing-record');
-    const cleanup = () => {
-      document.body.classList.remove('printing-record');
-      window.removeEventListener('afterprint', cleanup);
-    };
-    window.addEventListener('afterprint', cleanup);
-    window.print();
-    // Safari/older browsers don't always fire afterprint.
-    setTimeout(cleanup, 3000);
-  };
-
   const handleSetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setPasswordMessage(null);
@@ -306,7 +293,7 @@ const AdminUserDetail = () => {
             <div style={{ position: 'relative', width: '110px', height: '110px', flexShrink: 0 }}>
             <div style={{
               width: '110px', height: '110px', borderRadius: '50%', flexShrink: 0,
-              background: user.avatarUrl ? undefined : 'linear-gradient(135deg, var(--primary), var(--secondary))',
+              background: user.avatarUrl ? undefined : 'linear-gradient(135deg, var(--primary-solid), #6B21A8)',
               color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: '36px', fontWeight: 800, border: '4px solid white', boxShadow: 'var(--shadow-lg)', overflow: 'hidden',
             }}>
@@ -323,7 +310,7 @@ const AdminUserDetail = () => {
                 onClick={() => photoInputRef.current?.click()}
                 disabled={savingPhoto}
                 title={user.avatarUrl ? 'Change photo' : 'Upload photo'}
-                style={{ position: 'absolute', bottom: '0', right: '0', width: '36px', height: '36px', borderRadius: '50%', background: 'var(--primary)', color: 'white', border: '3px solid white', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                style={{ position: 'absolute', bottom: '0', right: '0', width: '36px', height: '36px', borderRadius: '50%', background: 'var(--primary-solid)', color: 'white', border: '3px solid white', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
               >
                 <Camera size={16} />
               </button>
@@ -333,7 +320,7 @@ const AdminUserDetail = () => {
                   onClick={handlePhotoRemove}
                   disabled={savingPhoto}
                   title="Remove photo"
-                  style={{ position: 'absolute', top: '0', right: '0', width: '28px', height: '28px', borderRadius: '50%', background: 'var(--error)', color: 'white', border: '2px solid white', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                  style={{ position: 'absolute', top: '0', right: '0', width: '28px', height: '28px', borderRadius: '50%', background: 'var(--error-solid)', color: 'white', border: '2px solid white', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
                 >
                   <Trash2 size={13} />
                 </button>
@@ -598,7 +585,7 @@ const AdminUserDetail = () => {
                   <h3>Pupil Record</h3>
                   <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Everything on file for {user.name}, on one A4 sheet.</p>
                 </div>
-                <button className="btn btn-primary sm" onClick={handlePrintRecord}>
+                <button className="btn btn-primary sm" onClick={printStudentRecord}>
                   <Printer size={16} /> Print / Save as PDF
                 </button>
               </div>
@@ -607,6 +594,8 @@ const AdminUserDetail = () => {
               </div>
             </div>
           )}
+
+          {isStudent && <StudentTermResults key={user.id} student={user} />}
         </div>
       </div>
     </PortalLayout>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import PortalLayout from '../../components/layout/PortalLayout';
-import { useAuth, type Result, type ReportCardData, type User } from '../../context/AuthContext';
+import { useAuth, type Result, type ReportCardData, type User, type RegisteredSignatures } from '../../context/AuthContext';
 import { RATING_OPTIONS } from '../../lib/grading';
 import { GRADUATED, nextClassAfter } from '../../lib/accounts';
 import { getSuggestedComments, addCommentToHistory } from '../../lib/commentHistory';
@@ -16,13 +16,12 @@ import {
 } from 'lucide-react';
 import OCRResultExtractor from '../../components/portal/OCRResultExtractor';
 import SignatureCapture from '../../components/portal/SignatureCapture';
-import DateWheelInput from '../../components/common/DateWheelInput';
 
 const ClassManagement = () => {
   const { className } = useParams();
   const {
     students, saveSubjectResults, promoteStudent, addNotification, getReportCard, upsertReportCard,
-    academicCalendar, getUnassignedStudents, assignStudentToClass,
+    academicCalendar, getRegisteredSignatures, getUnassignedStudents, assignStudentToClass,
   } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStudent, setSelectedStudent] = useState<User | null>(null);
@@ -55,8 +54,12 @@ const ClassManagement = () => {
     s.displayId.toLowerCase().includes(searchQuery.toLowerCase())
   ));
 
+  const [registered, setRegistered] = useState<RegisteredSignatures>({});
+
   const openReportCard = async (student: User) => {
     setSelectedStudent(student);
+    setRegistered({});
+    getRegisteredSignatures(student.id).then(setRegistered);
     const existing = await getReportCard(student.id, reportCardTerm, reportCardSession);
     setReportCard(existing ?? {});
     setAutoSaveStatus('idle');
@@ -378,27 +381,8 @@ const ClassManagement = () => {
                 <form onSubmit={handleSaveReportCard} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                    <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>
                      {reportCardTerm} &middot; {reportCardSession || 'session not set'}
-                     <span style={{ display: 'block', fontSize: '11px' }}>Term &amp; session come from the Academic Calendar. Subject scores are entered on the Report Cards page.</span>
+                     <span style={{ display: 'block', fontSize: '11px' }}>Term &amp; session come from the Academic Calendar. The term dates are set there too, by the admin. Subject scores are entered on the Report Cards page.</span>
                    </p>
-
-                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                      <div className="input-group">
-                        <label>This Term Ends</label>
-                        <DateWheelInput
-                          value={reportCard.termEnds}
-                          onChange={v => setReportCard({...reportCard, termEnds: v})}
-                          title="This term ends"
-                        />
-                      </div>
-                      <div className="input-group">
-                        <label>Next Term Begins</label>
-                        <DateWheelInput
-                          value={reportCard.nextTermBegins}
-                          onChange={v => setReportCard({...reportCard, nextTermBegins: v})}
-                          title="Next term begins"
-                        />
-                      </div>
-                   </div>
 
                    <div className="input-group">
                       <label>Overall Remark</label>
@@ -551,12 +535,14 @@ const ClassManagement = () => {
                       <SignatureCapture
                         label="Head Master's Signature"
                         role="headmaster"
+                        registered={registered.headmaster}
                         value={reportCard.headmasterSignature}
                         onChange={(v) => setReportCard({ ...reportCard, headmasterSignature: v })}
                       />
                       <SignatureCapture
                         label="Class Teacher's Signature"
                         role="classTeacher"
+                        registered={registered.classTeacher}
                         value={reportCard.classTeacherSignature}
                         onChange={(v) => setReportCard({ ...reportCard, classTeacherSignature: v })}
                       />

@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import type { User, Result, ReportCardData, SubjectStats } from '../../context/AuthContext';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useAuth, type User, type Result, type ReportCardData, type SubjectStats, type RegisteredSignatures } from '../../context/AuthContext';
 import { gradeFromScore, commentFromGrade, pointsForRating, GRADING_SYSTEM } from '../../lib/grading';
 import { isSignatureImage } from '../../lib/signatureScan';
 import logo from '../../assets/logo.jpg';
@@ -18,7 +18,20 @@ interface ReportCardProps {
   // lists all of them -- subjects with no marks yet show blank cells --
   // so the printed sheet matches the class's full subject list.
   classSubjects?: string[];
+  // From a class the pupil has since left, so the current class
+  // teacher's signature must not be put on it.
+  archived?: boolean;
 }
+
+const formatDate = (value?: string) => {
+  if (!value) return '-';
+  const d = new Date(`${value.slice(0, 10)}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+};
+
+const Signature = ({ value, alt }: { value?: string; alt: string }) => (isSignatureImage(value)
+  ? <div className="signature"><img src={value} alt={alt} className="signature-image" /></div>
+  : <p className="signature">{value || ''}</p>);
 
 const PSYCHOMOTOR_ITEMS: [keyof ReportCardData, string][] = [
   ['commOralRating', 'Communication (Oral)'],
@@ -71,7 +84,32 @@ const DomainTable = ({ title, items, reportCard }: { title: string; items: [keyo
   );
 };
 
-const ReportCard = ({ student, term, session, results, reportCard, subjectStats, totalInClass, classSubjects }: ReportCardProps) => {
+const ReportCard = ({ student, term, session, results, reportCard, subjectStats, totalInClass, classSubjects, archived = false }: ReportCardProps) => {
+  const { academicCalendar, termDates, getRegisteredSignatures } = useAuth();
+
+  // Term dates are the admin's, for the whole school. Dates typed on an
+  // individual card in the past only show until the admin sets them.
+  const schoolDates = termDates.find((d) => d.term === term && d.session === session);
+  const termEnds = schoolDates?.termEnds ?? reportCard?.termEnds;
+  const nextTermBegins = schoolDates?.nextTermBegins ?? reportCard?.nextTermBegins;
+
+  // Registered signatures apply to the running term. Earlier terms show
+  // what was signed at the time, which the database keeps on the card.
+  const isCurrentTerm = !archived && academicCalendar?.currentTerm === term && academicCalendar?.currentSession === session;
+  const [registered, setRegistered] = useState<{ studentId: string; signatures: RegisteredSignatures } | null>(null);
+  useEffect(() => {
+    if (!isCurrentTerm) return;
+    let cancelled = false;
+    getRegisteredSignatures(student.id).then((signatures) => {
+      if (!cancelled) setRegistered({ studentId: student.id, signatures });
+    });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [student.id, isCurrentTerm]);
+  const live = isCurrentTerm && registered?.studentId === student.id ? registered.signatures : {};
+  const headmasterSignature = live.headmaster ?? reportCard?.headmasterSignature;
+  const classTeacherSignature = live.classTeacher ?? reportCard?.classTeacherSignature;
+
   // Rows to print: every class subject (blank where unmarked) merged
   // with any result whose subject isn't on the class list. Falls back
   // to just the results when no class list was supplied.
@@ -124,7 +162,7 @@ const ReportCard = ({ student, term, session, results, reportCard, subjectStats,
 
   return (
     <div ref={outerRef} className="report-card-scale-outer" style={{ height: scaledHeight }}>
-    <div ref={innerRef} className="report-card" style={{ transform: `scale(${scale})` }}>
+    <div ref={innerRef} className="report-card" data-file-name={`${student.name} - ${term} ${session} Report Card`.replace(/[\\/:*?"<>|]+/g, '-')} style={{ transform: `scale(${scale})` }}>
       <div className="report-card-doodles" aria-hidden="true">
         {/* top corners sit under the header banner, which bleeds edge-to-edge and covers them -- only the bottom corners are ever visible */}
         <Star className="rc-doodle-bl" size={12} fill="currentColor" strokeWidth={1} />
@@ -134,7 +172,7 @@ const ReportCard = ({ student, term, session, results, reportCard, subjectStats,
       <div className="report-card-header">
         <img src={logo} alt="" className="report-card-logo" />
         <div className="report-card-title">
-          <h1>CITADEL OF HIGH FLYERS INT'L ACADEMY, JOS</h1>
+          <h1>CITADEL OF HIGHFLYERS INT'L ACADEMY</h1>
           <p>B3, Rock Heaven Opposite Deeperlife Bible Church off Goodluck Jonathan Road, (Former Zaria Road), Jos</p>
           <p>Tel: 08036334689 &nbsp;|&nbsp; Email: citadelofhighflyersintlacademy@gmail.com</p>
         </div>
@@ -151,8 +189,8 @@ const ReportCard = ({ student, term, session, results, reportCard, subjectStats,
         <div><span>Term</span><strong>{term}</strong></div>
         <div><span>Class</span><strong>{student.grade}</strong></div>
         <div><span>Total in Class</span><strong>{totalInClass || '-'}</strong></div>
-        <div><span>This Term Ends</span><strong>{reportCard?.termEnds || '-'}</strong></div>
-        <div><span>Next Term Begins</span><strong>{reportCard?.nextTermBegins || '-'}</strong></div>
+        <div><span>This Term Ends</span><strong>{formatDate(termEnds)}</strong></div>
+        <div><span>Next Term Begins</span><strong>{formatDate(nextTermBegins)}</strong></div>
       </div>
 
       <table className="report-card-subjects">
@@ -225,16 +263,12 @@ const ReportCard = ({ student, term, session, results, reportCard, subjectStats,
         <div>
           <span>Head Master's Comment</span>
           <p>{reportCard?.headmasterComment || '-'}</p>
-          {isSignatureImage(reportCard?.headmasterSignature)
-            ? <img src={reportCard?.headmasterSignature} alt="Head Master's signature" className="signature signature-image" />
-            : <p className="signature">{reportCard?.headmasterSignature || ''}</p>}
+          <Signature value={headmasterSignature} alt="Head Master's signature" />
         </div>
         <div>
           <span>Class Teacher's Comment</span>
           <p>{reportCard?.classTeacherComment || '-'}</p>
-          {isSignatureImage(reportCard?.classTeacherSignature)
-            ? <img src={reportCard?.classTeacherSignature} alt="Class Teacher's signature" className="signature signature-image" />
-            : <p className="signature">{reportCard?.classTeacherSignature || ''}</p>}
+          <Signature value={classTeacherSignature} alt="Class Teacher's signature" />
         </div>
       </div>
       </div>

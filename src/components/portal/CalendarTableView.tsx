@@ -9,10 +9,10 @@ import type { CalendarTable } from '../../lib/calendarExtract';
 type Tone = { label: string; bg: string; fg: string };
 
 const TONES: { test: RegExp; tone: Tone }[] = [
-  { test: /\b(holiday|break|vacation|public|eid|christmas|easter|independence|democracy|mid-?term)\b/i, tone: { label: 'Break', bg: 'rgba(16,185,129,0.14)', fg: '#047857' } },
-  { test: /\b(exam|examination|test|assessment|ca\b|continuous)\b/i, tone: { label: 'Exams', bg: 'rgba(239,68,68,0.12)', fg: '#b91c1c' } },
-  { test: /\b(resum|resumption|begin|start|opening|orientation|admission)\b/i, tone: { label: 'Term starts', bg: 'rgba(59,130,246,0.13)', fg: '#1d4ed8' } },
-  { test: /\b(vacat|clos|end of term|ends|graduation|prize|speech|cultural|inter-?house|sports|pta|meeting|excursion|dedication)\b/i, tone: { label: 'Event', bg: 'rgba(245,158,11,0.15)', fg: '#b45309' } },
+  { test: /\b(holiday|break|vacation|public|eid|christmas|easter|independence|democracy|mid-?term)\b/i, tone: { label: 'Break', bg: 'rgba(16,185,129,0.14)', fg: 'var(--success)' } },
+  { test: /\b(exam|examination|test|assessment|ca\b|continuous)\b/i, tone: { label: 'Exams', bg: 'rgba(239,68,68,0.12)', fg: 'var(--error)' } },
+  { test: /\b(resum|resumption|begin|start|opening|orientation|admission)\b/i, tone: { label: 'Term starts', bg: 'rgba(59,130,246,0.13)', fg: 'var(--info)' } },
+  { test: /\b(vacat|clos|end of term|ends|graduation|prize|speech|cultural|inter-?house|sports|pta|meeting|excursion|dedication)\b/i, tone: { label: 'Event', bg: 'rgba(245,158,11,0.15)', fg: 'var(--warning)' } },
 ];
 
 const toneFor = (row: string[]): Tone | null => {
@@ -27,7 +27,7 @@ const CalendarTableView = ({ tables }: { tables: CalendarTable[] }) => (
       return (
         <div key={tableIdx} style={{ borderRadius: '18px', overflow: 'hidden', border: '1px solid var(--glass-border)', boxShadow: '0 6px 18px rgba(0,0,0,0.05)' }}>
           {table.heading && (
-            <div style={{ padding: '14px 18px', background: 'linear-gradient(135deg, var(--primary), var(--secondary))', color: '#fff', fontSize: '16px', fontWeight: 800, letterSpacing: '0.3px' }}>
+            <div style={{ padding: '14px 18px', background: 'var(--primary-solid)', color: '#fff', fontSize: '16px', fontWeight: 800, letterSpacing: '0.3px' }}>
               {table.heading}
             </div>
           )}

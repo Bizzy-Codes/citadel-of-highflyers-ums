@@ -102,7 +102,7 @@ const Dashboard = () => {
         <section className="welcome-banner glass-purple">
           <div className="welcome-text">
             <div style={{ display: 'flex', gap: '20px', alignItems: 'center', marginBottom: '20px' }}>
-               <div style={{ padding: '10px 20px', background: 'var(--primary)', color: 'white', borderRadius: '12px', fontWeight: '700' }}>{currentUser?.grade || 'Unassigned'}</div>
+               <div style={{ padding: '10px 20px', background: 'var(--primary-solid)', color: 'white', borderRadius: '12px', fontWeight: '700' }}>{currentUser?.grade || 'Unassigned'}</div>
             </div>
             <h1>Welcome back, <span>{currentUser?.name || 'Pupil'}!</span> 👋</h1>
             <p>You have {pendingAssignments.length} assignment{pendingAssignments.length === 1 ? '' : 's'} awaiting submission.</p>

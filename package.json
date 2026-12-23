@@ -12,6 +12,8 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.112.2",
     "framer-motion": "^12.38.0",
+    "html2canvas-pro": "^2.6.9",
+    "jspdf": "^4.2.1",
     "lucide-react": "^1.7.0",
     "mammoth": "^1.12.3",
     "pdfjs-dist": "^6.3.289",

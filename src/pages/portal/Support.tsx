@@ -83,7 +83,7 @@ const Support = () => {
                 <div key={i} style={{ padding: '24px', background: 'var(--bg-light)', borderRadius: '16px', border: '1px solid rgba(0,0,0,0.02)' }}>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                       <h4 style={{ fontSize: '16px', fontWeight: '700' }}>{item.q}</h4>
-                      <button className="icon-btn" style={{ padding: '4px', background: 'white', borderRadius: '50%' }}><ChevronRight size={16} /></button>
+                      <button className="icon-btn" style={{ padding: '4px', background: 'var(--bg-surface)', borderRadius: '50%' }}><ChevronRight size={16} /></button>
                    </div>
                    <p style={{ color: 'var(--text-muted)', fontSize: '14px', lineHeight: '1.6' }}>{item.a}</p>
                 </div>
