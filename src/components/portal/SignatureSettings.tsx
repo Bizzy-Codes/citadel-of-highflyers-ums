@@ -4,11 +4,11 @@ import { useAuth } from '../../context/AuthContext';
 import SignaturePad from './SignaturePad';
 
 // Profile section where a class teacher registers, changes or deletes
-// their signature. On an admin's profile it is the Head Master's.
+// their signature. On an admin's profile it is the Head Teacher's.
 const SignatureSettings = () => {
   const { currentUser, getMySignature, saveMySignature } = useAuth();
   const isAdmin = currentUser?.role === 'admin';
-  const name = isAdmin ? "Head Master's Signature" : 'My Signature';
+  const name = isAdmin ? "Head Teacher's Signature" : 'My Signature';
 
   const [signature, setSignature] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -47,7 +47,7 @@ const SignatureSettings = () => {
       <h4 style={{ fontSize: '16px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}><PenLine size={18} /> {name}</h4>
       <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '4px 0 16px' }}>
         {isAdmin
-          ? "Sign once here and it appears as the Head Master's signature on every pupil's report card."
+          ? "Sign once here and it appears as the Head Teacher's signature on every pupil's report card."
           : 'Sign once here and it appears on every report card in your class automatically.'}
       </p>
 

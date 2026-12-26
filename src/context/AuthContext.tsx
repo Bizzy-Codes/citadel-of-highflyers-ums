@@ -3139,7 +3139,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   // A teacher registers their own signature; the admin registers the
-  // Head Master's. Row-level security allows exactly those two slots.
+  // Head Teacher's. Row-level security allows exactly those two slots.
   const signatureSlot = currentUser?.role === 'admin' ? 'headmaster' : currentUser?.id;
 
   const getMySignature = async () => {

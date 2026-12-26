@@ -261,9 +261,9 @@ const ReportCard = ({ student, term, session, results, reportCard, subjectStats,
 
       <div className="report-card-footer">
         <div>
-          <span>Head Master's Comment</span>
+          <span>Head Teacher's Comment</span>
           <p>{reportCard?.headmasterComment || '-'}</p>
-          <Signature value={headmasterSignature} alt="Head Master's signature" />
+          <Signature value={headmasterSignature} alt="Head Teacher's signature" />
         </div>
         <div>
           <span>Class Teacher's Comment</span>

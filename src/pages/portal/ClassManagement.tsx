@@ -454,7 +454,7 @@ const ClassManagement = () => {
                      )}
                    </h4>
                    <div className="input-group">
-                      <label>Head Master's Comment</label>
+                      <label>Head Teacher's Comment</label>
                       <input
                         type="text"
                         placeholder="Enter comment..."
@@ -533,7 +533,7 @@ const ClassManagement = () => {
                    </div>
                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                       <SignatureCapture
-                        label="Head Master's Signature"
+                        label="Head Teacher's Signature"
                         role="headmaster"
                         registered={registered.headmaster}
                         value={reportCard.headmasterSignature}

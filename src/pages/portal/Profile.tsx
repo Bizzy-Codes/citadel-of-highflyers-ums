@@ -154,7 +154,7 @@ const Profile = () => {
 
           <div style={{ marginTop: '30px' }}><PushToggle /></div>
 
-          {/* Report cards are signed by the class teacher and the Head Master, not by subject teachers. */}
+          {/* Report cards are signed by the class teacher and the Head Teacher, not by subject teachers. */}
           {(currentUser.role === 'admin' || (currentUser.role === 'teacher' && currentUser.teacherKind !== 'sub')) && <SignatureSettings />}
 
           <div style={{ marginTop: '30px', borderTop: '1px solid var(--glass-border)', paddingTop: '40px' }}>
